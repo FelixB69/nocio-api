@@ -1,0 +1,1 @@
+export const TICKET_TITLE_MAX_LENGTH = 120;

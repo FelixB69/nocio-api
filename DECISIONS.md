@@ -13,3 +13,12 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **Base de test en mémoire (`tmpfs`)** : elle est jetable et plus rapide.
 - **Stratégie de nommage maison** : `typeorm-naming-strategies` ne supporte pas TypeORM 1.
 - **Frontières des couches vérifiées par ESLint** : `domain/` et `application/` ne peuvent pas importer TypeORM ni les couches externes.
+
+## Phase 2 : domaine
+
+- **Erreurs levées, pas de `Result`** : chaque erreur étend une famille (`InvalidInputError`, `NotFoundError`, `ConflictError`) que le filtre global traduit en 400, 404 ou 409. Leurs messages sont en français, pour être affichés tels quels.
+- **`position` d'un déplacement** : c'est l'index dans la colonne d'arrivée une fois le ticket retiré de sa place actuelle. Une valeur trop grande place le ticket en bas ; une valeur négative ou non entière est refusée.
+- **Tickets décalés** : ils n'émettent pas d'event et leur `updatedAt` ne change pas, seul le ticket déplacé est modifié.
+- **Description vide** : elle est enregistrée comme `null`.
+- **Nom de catégorie** : 50 caractères maximum.
+- **Palette** : neuf clés (`GRAY`, `RED`, …). Le front choisit les teintes.
