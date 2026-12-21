@@ -1,0 +1,89 @@
+import { CategoryColor } from '@/contexts/board/category/domain/types/category-color';
+import { TicketStatus } from '@/contexts/board/ticket/domain/types/ticket-status';
+
+const { TODO, IN_PROGRESS, DONE } = TicketStatus;
+
+export const SEED_CATEGORIES = [
+  { name: 'Lieu', color: CategoryColor.GREEN },
+  { name: 'Traiteur', color: CategoryColor.ORANGE },
+  { name: 'Invités', color: CategoryColor.BLUE },
+  { name: 'Tenues', color: CategoryColor.VIOLET },
+  { name: 'Musique', color: CategoryColor.TEAL },
+  { name: 'Décoration', color: CategoryColor.YELLOW },
+  { name: 'Administratif', color: CategoryColor.GRAY },
+];
+
+interface SeedTicket {
+  /** Fixed, so that running the seed again finds the ticket even if it was renamed. */
+  readonly id: string;
+  readonly title: string;
+  readonly description: string | null;
+  readonly status: TicketStatus;
+  readonly category: string | null;
+}
+
+export const SEED_TICKETS: SeedTicket[] = [
+  {
+    id: '00000000-0000-4000-8000-000000000101',
+    title: 'Comparer les devis des traiteurs',
+    description: 'Trois devis demandés, avec un menu végétarien et une option sans gluten.',
+    status: TODO,
+    category: 'Traiteur',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000102',
+    title: 'Envoyer les faire-part',
+    description: 'À poster au moins trois mois avant la date.',
+    status: TODO,
+    category: 'Invités',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000103',
+    title: "Prendre rendez-vous pour l'essayage",
+    description: null,
+    status: TODO,
+    category: 'Tenues',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000104',
+    title: 'Choisir les fleurs des tables',
+    description: 'Voir ce qui est de saison avec la fleuriste.',
+    status: TODO,
+    category: 'Décoration',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000105',
+    title: 'Réfléchir à un plan B en cas de pluie',
+    description: null,
+    status: TODO,
+    category: null,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000106',
+    title: 'Finaliser la liste des invités',
+    description: 'Il manque les adresses côté cousins.',
+    status: IN_PROGRESS,
+    category: 'Invités',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000107',
+    title: 'Réunir les pièces du dossier de mairie',
+    description: "Actes de naissance, justificatifs de domicile, pièces d'identité des témoins.",
+    status: IN_PROGRESS,
+    category: 'Administratif',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000108',
+    title: 'Réserver la salle',
+    description: 'Acompte versé, contrat signé.',
+    status: DONE,
+    category: 'Lieu',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000109',
+    title: 'Rencontrer le groupe de musique',
+    description: null,
+    status: DONE,
+    category: 'Musique',
+  },
+];

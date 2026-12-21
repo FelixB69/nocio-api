@@ -22,3 +22,11 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **Description vide** : elle est enregistrée comme `null`.
 - **Nom de catégorie** : 50 caractères maximum.
 - **Palette** : neuf clés (`GRAY`, `RED`, …). Le front choisit les teintes.
+
+## Phase 3 : persistance
+
+- **Un verrou par mariage** : toute écriture prend un verrou consultatif Postgres, le temps de sa transaction (`WeddingTransaction`). Verrouiller les tickets ne suffit pas : une colonne vide n'a aucune ligne à verrouiller. Les tickets des colonnes touchées sont verrouillés en plus.
+- **Contrainte unique différée sur `(wedding_id, status, position)`** : la base refuse deux tickets à la même place, mais seulement à la fin de la transaction.
+- **Index sur `lower(name)`** : il est déclaré sur l'entité avec `synchronize: false`. `migration:generate` ne le supprime donc pas (vérifié : aucune différence détectée).
+- **`typeorm-transactional`** : les repositories rejoignent la transaction en cours sans recevoir de paramètre.
+- **Seed** : les catégories sont reconnues par leur nom, les tickets par un id fixe. Il ajoute ce qui manque et ne modifie rien.

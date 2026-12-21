@@ -15,13 +15,14 @@ pnpm dev
 
 ## Commandes
 
-| Commande                                      | Rôle                                                  |
-| --------------------------------------------- | ----------------------------------------------------- |
-| `pnpm lint`, `pnpm typecheck`, `pnpm format`  | Qualité du code                                       |
-| `pnpm test`                                   | Tests unitaires, sans base ni Docker                  |
-| `pnpm test:e2e`                               | Tests de bout en bout sur une base dédiée (port 5435) |
-| `pnpm migration:generate <Nom>`               | Génère une migration depuis les entités               |
-| `pnpm migration:run`, `pnpm migration:revert` | Applique les migrations, ou annule la dernière        |
-| `pnpm db:down`                                | Arrête Postgres sans effacer les données              |
+| Commande                                      | Rôle                                                                   |
+| --------------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm lint`, `pnpm typecheck`, `pnpm format`  | Qualité du code                                                        |
+| `pnpm test`                                   | Tests unitaires, sans base ni Docker                                   |
+| `pnpm test:e2e`                               | Tests de bout en bout sur une base dédiée (port 5435)                  |
+| `pnpm migration:generate <Nom>`               | Génère une migration depuis les entités                                |
+| `pnpm migration:run`, `pnpm migration:revert` | Applique les migrations, ou annule la dernière                         |
+| `pnpm seed`                                   | Ajoute des catégories et des tickets d’exemple, sans créer de doublons |
+| `pnpm db:down`                                | Arrête Postgres sans effacer les données                               |
 
 Une migration déjà commitée ne se modifie jamais : on en ajoute une autre.

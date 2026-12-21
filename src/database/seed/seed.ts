@@ -1,0 +1,44 @@
+import type { DataSource } from 'typeorm';
+import { Category } from '@/contexts/board/category/domain/models/category';
+import { CategoryEntity } from '@/contexts/board/category/infrastructure/entities/category.entity';
+import { CategoryMapper } from '@/contexts/board/category/infrastructure/mappers/category.mapper';
+import { Ticket } from '@/contexts/board/ticket/domain/models/ticket';
+import { TicketEntity } from '@/contexts/board/ticket/infrastructure/entities/ticket.entity';
+import { TicketMapper } from '@/contexts/board/ticket/infrastructure/mappers/ticket.mapper';
+import { SEED_CATEGORIES, SEED_TICKETS } from './seed-data';
+
+/** Safe to run again: it only adds what is missing and never changes an existing row. */
+export function seed(dataSource: DataSource, weddingId: string) {
+  return dataSource.transaction(async (manager) => {
+    const categories = manager.getRepository(CategoryEntity);
+    const tickets = manager.getRepository(TicketEntity);
+    const now = new Date();
+    const added = { categories: 0, tickets: 0 };
+
+    const existing = await categories.findBy({ weddingId });
+    const idByName = new Map(existing.map(({ id, name }) => [name.toLowerCase(), id]));
+    for (const { name, color } of SEED_CATEGORIES) {
+      if (idByName.has(name.toLowerCase())) continue;
+      const category = Category.create({ weddingId, name, color }, now);
+      await categories.insert(CategoryMapper.toPersistence(category));
+      idByName.set(name.toLowerCase(), category.id.value);
+      added.categories += 1;
+    }
+
+    for (const { category, ...data } of SEED_TICKETS) {
+      if (await tickets.existsBy({ id: data.id })) continue;
+      const ticket = Ticket.reconstitute({
+        ...data,
+        weddingId,
+        position: await tickets.countBy({ weddingId, status: data.status }),
+        categoryId: category === null ? null : idByName.get(category.toLowerCase())!,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await tickets.insert(TicketMapper.toPersistence(ticket));
+      added.tickets += 1;
+    }
+
+    return added;
+  });
+}
