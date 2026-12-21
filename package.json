@@ -2,6 +2,7 @@
   "name": "nocio-api",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Nocio backend: wedding planning board (NestJS, DDD, CQRS)",
   "packageManager": "pnpm@10.28.0",
   "engines": {

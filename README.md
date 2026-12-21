@@ -49,3 +49,7 @@ Le tableau, les tickets et les catégories sont ceux du mariage de l’utilisate
 | `pnpm db:down`                                | Arrête Postgres sans effacer les données                               |
 
 Une migration déjà commitée ne se modifie jamais : on en ajoute une autre.
+
+## Licence
+
+Tous droits réservés. Le code est public pour consultation uniquement : toute copie, modification, diffusion ou exploitation sans accord écrit est interdite et peut constituer une contrefaçon. Voir [LICENSE](LICENSE).
