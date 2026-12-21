@@ -1,0 +1,69 @@
+{
+  "name": "nocio-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nocio backend: wedding planning board (NestJS, DDD, CQRS)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=24.11"
+  },
+  "scripts": {
+    "dev": "pnpm db:up && pnpm migration:run && nest start --watch",
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:e2e": "docker compose up -d --wait db-test && vitest run --project e2e",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "seed": "node -r @swc-node/register src/database/seed/run-seed.ts",
+    "typeorm": "node -r @swc-node/register node_modules/typeorm/cli.js -d src/database/data-source.ts",
+    "migration:generate": "sh scripts/migration-generate.sh",
+    "migration:run": "pnpm typeorm migration:run",
+    "migration:revert": "pnpm typeorm migration:revert"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@swc/core",
+      "esbuild"
+    ]
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.4",
+    "@nestjs/core": "^12.7.4",
+    "@nestjs/cqrs": "^12.1.3",
+    "@nestjs/platform-express": "^12.7.4",
+    "@nestjs/swagger": "^12.1.3",
+    "@nestjs/typeorm": "^12.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typeorm": "^1.1.4",
+    "typeorm-transactional": "^0.6.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/testing": "^12.7.4",
+    "@swc-node/register": "^1.12.1",
+    "@swc/core": "^1.16.32",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "unplugin-swc": "^2.0.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
