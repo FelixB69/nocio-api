@@ -30,3 +30,10 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **Index sur `lower(name)`** : il est déclaré sur l'entité avec `synchronize: false`. `migration:generate` ne le supprime donc pas (vérifié : aucune différence détectée).
 - **`typeorm-transactional`** : les repositories rejoignent la transaction en cours sans recevoir de paramètre.
 - **Seed** : les catégories sont reconnues par leur nom, les tickets par un id fixe. Il ajoute ce qui manque et ne modifie rien.
+
+## Phase 4 : cas d'usage
+
+- **`description` et `categoryId` en `PATCH`** : un champ absent ne change pas, `null` l'efface.
+- **Suppression d'un ticket** : la colonne est renumérotée dans la même transaction.
+- **`updatedAt` des tickets d'une catégorie supprimée** : il ne change pas, c'est la clé étrangère qui retire la catégorie.
+- **Repositories en mémoire** : ils sont dans `infrastructure/repositories/`, à côté des versions TypeORM. Ils stockent des lignes et non des agrégats : un oubli de `save` fait échouer les tests.
