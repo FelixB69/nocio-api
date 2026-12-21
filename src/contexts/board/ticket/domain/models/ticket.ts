@@ -87,7 +87,6 @@ export class Ticket extends AggregateRoot<TicketId> {
     return this.props.position;
   }
 
-  /** Omitted fields stay as they are; null clears the description or the category. */
   update(changes: TicketChanges, now: Date): void {
     const { props } = this;
     const title = changes.title === undefined ? props.title : TicketTitle.create(changes.title);
@@ -108,7 +107,6 @@ export class Ticket extends AggregateRoot<TicketId> {
     this.addDomainEvent(new TicketUpdated(this.id.value, this.weddingId, now));
   }
 
-  /** The user moved this ticket. */
   moveTo(status: TicketStatus, position: number, now: Date): void {
     const from = { status: this.props.status, position: this.props.position };
     Object.assign(this.props, { status, position, updatedAt: now });
@@ -117,7 +115,7 @@ export class Ticket extends AggregateRoot<TicketId> {
     );
   }
 
-  /** Another ticket moved: this one only makes room, which is not a change of its own. */
+  /** Only makes room for another ticket: no event and no new `updatedAt`, on purpose. */
   shiftTo(position: number): void {
     this.props.position = position;
   }

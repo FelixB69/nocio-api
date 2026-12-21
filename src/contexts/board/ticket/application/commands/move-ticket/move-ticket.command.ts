@@ -6,7 +6,6 @@ export class MoveTicketCommand extends Command<void> {
     readonly weddingId: string,
     readonly ticketId: string,
     readonly status: TicketStatus,
-    /** Index in the target column once the ticket has left its current place. */
     readonly position: number,
   ) {
     super();

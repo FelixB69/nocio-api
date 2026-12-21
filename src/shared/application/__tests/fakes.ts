@@ -2,7 +2,6 @@ import type { DomainEvent } from '@/shared/domain/domain-event';
 import type { DomainEventPublisher } from '../domain-event-publisher';
 import type { WeddingTransaction } from '../wedding-transaction';
 
-/** Records in one journal what must happen in order. */
 export class Journal {
   readonly entries: string[] = [];
 }

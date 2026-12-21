@@ -15,7 +15,6 @@ import { TicketStatus } from '../../domain/types/ticket-status';
 @Entity('tickets')
 @Check('ck_tickets_status', `"status" IN ('TODO', 'IN_PROGRESS', 'DONE')`)
 @Check('ck_tickets_position', `"position" >= 0`)
-// Deferred: positions may overlap while a move renumbers a column, not once it is committed.
 @Unique('uq_tickets_wedding_id_status_position', ['weddingId', 'status', 'position'], {
   deferrable: 'INITIALLY DEFERRED',
 })
@@ -42,7 +41,6 @@ export class TicketEntity {
   @Column({ type: 'uuid', nullable: true })
   categoryId!: string | null;
 
-  /** Declares the foreign key and serves the board query; never loaded on the write side. */
   @ManyToOne(() => CategoryEntity, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'category_id', foreignKeyConstraintName: 'fk_tickets_category_id' })
   category?: CategoryEntity | null;

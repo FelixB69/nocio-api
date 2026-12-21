@@ -23,8 +23,6 @@ export interface BoardReadModel {
   readonly columns: BoardColumnReadModel[];
 }
 
-/** Read side: flat models, no aggregate. */
 export interface BoardReadRepository {
-  /** Sorted by position within each status. */
   findTickets(weddingId: string): Promise<BoardTicketReadModel[]>;
 }

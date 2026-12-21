@@ -56,7 +56,6 @@ export class Category extends AggregateRoot<CategoryId> {
     return this.props.name;
   }
 
-  /** Omitted fields stay as they are. */
   update(changes: { name?: string; color?: string }, now: Date): void {
     const name = changes.name === undefined ? this.props.name : CategoryName.create(changes.name);
     const color = changes.color === undefined ? this.props.color : parseColor(changes.color);

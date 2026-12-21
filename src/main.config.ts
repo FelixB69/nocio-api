@@ -5,7 +5,6 @@ import { APP_CONFIG } from './config/config.module';
 import { GlobalExceptionFilter } from './shared/presentation/filters/exception.filter';
 import { createValidationPipe } from './shared/presentation/pipes/validation.pipe';
 
-/** Shared by `main.ts` and the e2e tests. */
 export function configureApp(app: INestApplication): void {
   app.enableCors({ origin: app.get<AppConfig>(APP_CONFIG).webOrigin });
   app.useGlobalPipes(createValidationPipe());

@@ -46,7 +46,6 @@ export class TestApp {
     return response.body as BoardResponse;
   }
 
-  /** Titles by column; also checks that the positions are 0..n-1. */
   async titles(): Promise<Record<string, string[]>> {
     const { columns } = await this.board();
     for (const { tickets } of columns) {

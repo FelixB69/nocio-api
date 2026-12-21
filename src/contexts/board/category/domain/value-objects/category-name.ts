@@ -10,7 +10,6 @@ export class CategoryName extends ValueObject<string> {
     return new CategoryName(name);
   }
 
-  /** The rule behind "unique, whatever the case". */
   matches(other: CategoryName): boolean {
     return this.value.toLowerCase() === other.value.toLowerCase();
   }

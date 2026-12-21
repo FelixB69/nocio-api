@@ -39,7 +39,6 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
   return { port, webOrigin: webOrigin.replace(/\/$/, ''), databaseUrl, weddingId };
 }
 
-/** Variables already set in the environment win over the `.env` file. */
 export function loadConfig(): AppConfig {
   if (existsSync('.env')) process.loadEnvFile('.env');
   return parseConfig(process.env);

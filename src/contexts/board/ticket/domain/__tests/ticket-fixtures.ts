@@ -21,7 +21,6 @@ export function aTicket(overrides: Partial<ReturnType<Ticket['toSnapshot']>> = {
   });
 }
 
-/** One ticket per title, positioned in the given order. */
 export function aColumn(status: TicketStatus, titles: string[]): Ticket[] {
   return titles.map((title, position) => aTicket({ status, title, position }));
 }

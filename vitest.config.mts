@@ -3,7 +3,6 @@ import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
 const shared = {
-  // SWC emits the decorator metadata Nest needs; Vite's own transformer does not.
   plugins: [swc.vite({ module: { type: 'es6' } })],
   resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
 };

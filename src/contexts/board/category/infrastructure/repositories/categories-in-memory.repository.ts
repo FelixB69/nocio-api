@@ -5,7 +5,6 @@ import type { CategoryName } from '../../domain/value-objects/category-name';
 import { CategoryMapper } from '../mappers/category.mapper';
 import type { CategoryEntity } from '../entities/category.entity';
 
-/** For the handler tests. Stores rows, so that an unsaved change is not visible. */
 export class CategoriesInMemoryRepository implements CategoriesRepository {
   readonly rows = new Map<string, CategoryEntity>();
 

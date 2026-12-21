@@ -13,7 +13,6 @@ export abstract class AggregateRoot<TId extends UniqueId> {
     this.domainEvents.push(event);
   }
 
-  /** Called by the command handlers once the aggregate is persisted. */
   pullDomainEvents(): DomainEvent[] {
     const events = this.domainEvents;
     this.domainEvents = [];

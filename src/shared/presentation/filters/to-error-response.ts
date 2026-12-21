@@ -54,7 +54,7 @@ function domainStatus(error: DomainError): number {
   return HttpStatus.INTERNAL_SERVER_ERROR;
 }
 
-/** Nest exceptions, and the plain errors of the Express body parser. */
+/** The errors of the Express body parser are not `HttpException`s but do have a `status`. */
 function clientErrorStatus(exception: unknown): number | undefined {
   if (!(exception instanceof Error)) return undefined;
   const status =

@@ -8,7 +8,6 @@ import { NOW, YESTERDAY, aColumn } from './ticket-fixtures';
 const { TODO, IN_PROGRESS, DONE } = TicketStatus;
 const service = new TicketReorderingService();
 
-/** Titles of a column by position; fails if the positions are not 0..n-1. */
 function read(tickets: Ticket[], status: TicketStatus): string[] {
   const column = tickets
     .map((ticket) => ticket.toSnapshot())

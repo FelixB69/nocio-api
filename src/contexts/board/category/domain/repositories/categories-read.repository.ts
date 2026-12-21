@@ -8,8 +8,6 @@ export interface CategoryReadModel {
   readonly color: CategoryColor;
 }
 
-/** Read side: flat models, no aggregate. */
 export interface CategoriesReadRepository {
-  /** Sorted by name. */
   findAll(weddingId: string): Promise<CategoryReadModel[]>;
 }

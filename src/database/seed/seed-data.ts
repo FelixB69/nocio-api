@@ -14,7 +14,6 @@ export const SEED_CATEGORIES = [
 ];
 
 interface SeedTicket {
-  /** Fixed, so that running the seed again finds the ticket even if it was renamed. */
   readonly id: string;
   readonly title: string;
   readonly description: string | null;

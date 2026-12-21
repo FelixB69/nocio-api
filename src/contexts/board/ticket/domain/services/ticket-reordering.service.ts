@@ -4,7 +4,6 @@ import type { TicketStatus } from '../types/ticket-status';
 
 interface Move {
   readonly ticket: Ticket;
-  /** Every ticket of the source and target columns, including the moved one. */
   readonly tickets: readonly Ticket[];
   readonly status: TicketStatus;
   /** Index in the target column once the ticket has left its current place. */
@@ -12,7 +11,6 @@ interface Move {
   readonly now: Date;
 }
 
-/** Keeps the positions of each column equal to 0..n-1. Returns only the tickets it changed. */
 export class TicketReorderingService {
   move({ ticket, tickets, status, position, now }: Move): Ticket[] {
     if (!Number.isInteger(position) || position < 0) throw new InvalidTicketPositionError();

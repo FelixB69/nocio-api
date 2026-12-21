@@ -1,5 +1,4 @@
 #!/bin/sh
-# Usage: pnpm migration:generate AddSomething
 set -e
 if [ -z "$1" ]; then
   echo "Usage: pnpm migration:generate <Name>" >&2

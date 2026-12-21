@@ -6,7 +6,6 @@ import { CategoryEntity } from '@/contexts/board/category/infrastructure/entitie
 import { TicketEntity } from '@/contexts/board/ticket/infrastructure/entities/ticket.entity';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
-/** The only DataSource: the Nest app, the TypeORM CLI and the seed all use it. */
 const AppDataSource = new DataSource({
   type: 'postgres',
   url: loadConfig().databaseUrl,

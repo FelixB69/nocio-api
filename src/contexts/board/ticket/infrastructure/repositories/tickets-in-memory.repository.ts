@@ -5,7 +5,6 @@ import type { TicketId } from '../../domain/value-objects/ticket-id';
 import type { TicketEntity } from '../entities/ticket.entity';
 import { TicketMapper } from '../mappers/ticket.mapper';
 
-/** For the handler tests. Stores rows, so that an unsaved change is not visible. */
 export class TicketsInMemoryRepository implements TicketsRepository {
   readonly rows = new Map<string, TicketEntity>();
 

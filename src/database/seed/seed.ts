@@ -7,7 +7,6 @@ import { TicketEntity } from '@/contexts/board/ticket/infrastructure/entities/ti
 import { TicketMapper } from '@/contexts/board/ticket/infrastructure/mappers/ticket.mapper';
 import { SEED_CATEGORIES, SEED_TICKETS } from './seed-data';
 
-/** Safe to run again: it only adds what is missing and never changes an existing row. */
 export function seed(dataSource: DataSource, weddingId: string) {
   return dataSource.transaction(async (manager) => {
     const categories = manager.getRepository(CategoryEntity);

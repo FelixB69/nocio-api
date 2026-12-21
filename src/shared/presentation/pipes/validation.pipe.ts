@@ -17,7 +17,6 @@ export class ValidationFailedException extends BadRequestException {
   }
 }
 
-/** Checks the shape of the input only: the business rules are in the domain. */
 export const createValidationPipe = () =>
   new ValidationPipe({
     transform: true,
