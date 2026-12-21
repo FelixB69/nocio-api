@@ -37,3 +37,11 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **Suppression d'un ticket** : la colonne est renumérotée dans la même transaction.
 - **`updatedAt` des tickets d'une catégorie supprimée** : il ne change pas, c'est la clé étrangère qui retire la catégorie.
 - **Repositories en mémoire** : ils sont dans `infrastructure/repositories/`, à côté des versions TypeORM. Ils stockent des lignes et non des agrégats : un oubli de `save` fait échouer les tests.
+
+## Phase 5 : API HTTP
+
+- **Codes de retour** : `POST` répond 201 avec `{ id }`, `PATCH` et `DELETE` répondent 204. Une commande ne renvoie jamais plus que l'id créé.
+- **Validation en deux temps** : les DTO vérifient la forme (`REQUEST.VALIDATION_FAILED`, avec le détail par champ), le domaine vérifie les règles (`TICKET.TITLE_REQUIRED`, …). Les deux répondent 400.
+- **Champ inconnu** : il est refusé (400) plutôt qu'ignoré.
+- **Identifiant mal formé** : 400 `ID.INVALID`. Un identifiant valide mais inconnu répond 404.
+- **Base e2e** : les tests vident les tables et refusent donc toute base dont le nom ne finit pas par `_test`.

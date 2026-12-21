@@ -12,9 +12,12 @@ import { TicketReorderingService } from './domain/services/ticket-reordering.ser
 import { TicketEntity } from './infrastructure/entities/ticket.entity';
 import { BoardReadTypeormRepository } from './infrastructure/repositories/board-read-typeorm.repository';
 import { TicketsTypeormRepository } from './infrastructure/repositories/tickets-typeorm.repository';
+import { BoardController } from './presentation/controllers/board.controller';
+import { TicketsController } from './presentation/controllers/tickets.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([TicketEntity]), CategoryModule],
+  controllers: [BoardController, TicketsController],
   providers: [
     { provide: TICKETS_REPOSITORY, useClass: TicketsTypeormRepository },
     { provide: BOARD_READ_REPOSITORY, useClass: BoardReadTypeormRepository },

@@ -9,9 +9,11 @@ import { CATEGORIES_REPOSITORY } from './domain/repositories/categories.reposito
 import { CategoryEntity } from './infrastructure/entities/category.entity';
 import { CategoriesReadTypeormRepository } from './infrastructure/repositories/categories-read-typeorm.repository';
 import { CategoriesTypeormRepository } from './infrastructure/repositories/categories-typeorm.repository';
+import { CategoriesController } from './presentation/controllers/categories.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([CategoryEntity])],
+  controllers: [CategoriesController],
   providers: [
     { provide: CATEGORIES_REPOSITORY, useClass: CategoriesTypeormRepository },
     { provide: CATEGORIES_READ_REPOSITORY, useClass: CategoriesReadTypeormRepository },

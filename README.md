@@ -11,7 +11,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm dev` démarre Postgres (port 5434), applique les migrations et lance l'API sur http://localhost:3001. Aucun `.env` n'est nécessaire : [.env.example](.env.example) liste les variables et leurs valeurs par défaut.
+`pnpm dev` démarre Postgres (port 5434), applique les migrations et lance l’API sur http://localhost:3001. La documentation Swagger est sur [/docs](http://localhost:3001/docs) et le contrat JSON, consommé par `nocio-web`, sur `/docs-json`. Aucun `.env` n'est nécessaire : [.env.example](.env.example) liste les variables et leurs valeurs par défaut.
 
 ## Commandes
 

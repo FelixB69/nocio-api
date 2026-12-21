@@ -1,0 +1,19 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, IsUUID } from 'class-validator';
+import { TICKET_TITLE_MAX_LENGTH } from '../../domain/constants/ticket.constants';
+
+export class CreateTicketRequest {
+  @ApiProperty({ type: String, minLength: 1, maxLength: TICKET_TITLE_MAX_LENGTH })
+  @IsString()
+  readonly title!: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  readonly description?: string | null;
+
+  @ApiPropertyOptional({ type: String, format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  readonly categoryId?: string | null;
+}

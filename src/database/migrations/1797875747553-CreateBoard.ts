@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class CreateBoard1797875747553 implements MigrationInterface {
   name = 'CreateBoard1797875747553';
