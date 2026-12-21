@@ -13,6 +13,29 @@ pnpm dev
 
 `pnpm dev` démarre Postgres (port 5434), applique les migrations et lance l’API sur http://localhost:3001. La documentation Swagger est sur [/docs](http://localhost:3001/docs) et le contrat JSON, consommé par `nocio-web`, sur `/docs-json`. Aucun `.env` n'est nécessaire : [.env.example](.env.example) liste les variables et leurs valeurs par défaut.
 
+## Authentification
+
+[Better Auth](https://better-auth.com) gère les comptes (email et mot de passe) et les sessions (cookie `HttpOnly`, 7 jours) sous `/api/auth` :
+
+| Route                          | Corps                       |
+| ------------------------------ | --------------------------- |
+| `POST /api/auth/sign-up/email` | `{ name, email, password }` |
+| `POST /api/auth/sign-in/email` | `{ email, password }`       |
+| `POST /api/auth/sign-out`      |                             |
+| `GET /api/auth/get-session`    |                             |
+
+Après l’inscription, l’utilisateur n’a pas encore de mariage. Il en crée un, ou rejoint celui de l’autre :
+
+| Route                | Rôle                                                                      |
+| -------------------- | ------------------------------------------------------------------------- |
+| `POST /wedding`      | Crée un mariage et y rattache l’utilisateur                               |
+| `GET /wedding`       | Donne `{ id, invitationCode }` ; le code se partage avec l’autre personne |
+| `POST /wedding/join` | Rejoint un mariage avec `{ invitationCode }`                              |
+
+Le tableau, les tickets et les catégories sont ceux du mariage de l’utilisateur connecté. Pour retrouver les données d’exemple avec son compte, lancer `pnpm seed` puis rejoindre le mariage avec le code affiché.
+
+`GET /users/me` renvoie l’utilisateur connecté. Toute route exige une session, sauf celles d’un contrôleur marqué `@AllowAnonymous()`. En production, définir `NODE_ENV=production`, `BETTER_AUTH_SECRET` et `BETTER_AUTH_URL`.
+
 ## Commandes
 
 | Commande                                      | Rôle                                                                   |

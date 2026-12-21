@@ -1,18 +1,19 @@
 import { existsSync } from 'node:fs';
-import { isURL, isUUID } from 'class-validator';
+import { isURL } from 'class-validator';
 
 export interface AppConfig {
   readonly port: number;
   readonly webOrigin: string;
+  readonly authUrl: string;
+  readonly authSecret: string;
   readonly databaseUrl: string;
-  readonly weddingId: string;
 }
 
 const DEFAULTS = {
   PORT: '3001',
   WEB_ORIGIN: 'http://localhost:3000',
+  BETTER_AUTH_SECRET: 'nocio-local-secret-never-use-it-in-production',
   DATABASE_URL: 'postgres://nocio:nocio@localhost:5434/nocio',
-  WEDDING_ID: '00000000-0000-4000-8000-000000000001',
 };
 
 export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
@@ -28,15 +29,31 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error('WEB_ORIGIN must be an absolute URL');
   }
 
+  const authUrl = env.BETTER_AUTH_URL?.trim() || `http://localhost:${port}`;
+  if (!isURL(authUrl, { require_tld: false, require_protocol: true })) {
+    throw new Error('BETTER_AUTH_URL must be an absolute URL');
+  }
+
+  if (env.NODE_ENV === 'production' && !env.BETTER_AUTH_SECRET?.trim()) {
+    throw new Error('BETTER_AUTH_SECRET is required in production');
+  }
+  const authSecret = read('BETTER_AUTH_SECRET');
+  if (authSecret.length < 32) {
+    throw new Error('BETTER_AUTH_SECRET must be at least 32 characters long');
+  }
+
   const databaseUrl = read('DATABASE_URL');
   if (!/^postgres(ql)?:\/\//.test(databaseUrl)) {
     throw new Error('DATABASE_URL must be a postgres:// URL');
   }
 
-  const weddingId = read('WEDDING_ID');
-  if (!isUUID(weddingId)) throw new Error('WEDDING_ID must be a UUID');
-
-  return { port, webOrigin: webOrigin.replace(/\/$/, ''), databaseUrl, weddingId };
+  return {
+    port,
+    webOrigin: webOrigin.replace(/\/$/, ''),
+    authUrl,
+    authSecret,
+    databaseUrl,
+  };
 }
 
 export function loadConfig(): AppConfig {

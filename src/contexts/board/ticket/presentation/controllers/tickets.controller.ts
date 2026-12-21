@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  HttpCode,
-  HttpStatus,
-  Inject,
-  Param,
-  Patch,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import {
   ApiBadRequestResponse,
@@ -18,9 +8,9 @@ import {
   ApiOperation,
   ApiParam,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { AppConfig } from '@/config/app-config';
-import { APP_CONFIG } from '@/config/config.module';
+import { CurrentWeddingId } from '@/contexts/wedding/presentation/decorators/current-wedding-id';
 import { CreatedResponse } from '@/shared/presentation/dtos/created.response';
 import { ErrorResponse } from '@/shared/presentation/dtos/error.response';
 import { CreateTicketCommand } from '../../application/commands/create-ticket/create-ticket.command';
@@ -32,22 +22,23 @@ import { MoveTicketRequest } from '../dtos/move-ticket.request';
 import { UpdateTicketRequest } from '../dtos/update-ticket.request';
 
 @ApiTags('tickets')
+@ApiUnauthorizedResponse({ type: ErrorResponse })
 @Controller('tickets')
 export class TicketsController {
-  constructor(
-    private readonly commandBus: CommandBus,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
-  ) {}
+  constructor(private readonly commandBus: CommandBus) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a ticket at the bottom of TODO', operationId: 'createTicket' })
   @ApiCreatedResponse({ type: CreatedResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: ErrorResponse, description: 'The category does not exist' })
-  async create(@Body() body: CreateTicketRequest): Promise<CreatedResponse> {
+  async create(
+    @CurrentWeddingId() weddingId: string,
+    @Body() body: CreateTicketRequest,
+  ): Promise<CreatedResponse> {
     const { title, description = null, categoryId = null } = body;
     const id = await this.commandBus.execute(
-      new CreateTicketCommand(this.config.weddingId, title, description, categoryId),
+      new CreateTicketCommand(weddingId, title, description, categoryId),
     );
     return { id };
   }
@@ -62,8 +53,12 @@ export class TicketsController {
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: ErrorResponse })
-  update(@Param('id') id: string, @Body() changes: UpdateTicketRequest): Promise<void> {
-    return this.commandBus.execute(new UpdateTicketCommand(this.config.weddingId, id, changes));
+  update(
+    @CurrentWeddingId() weddingId: string,
+    @Param('id') id: string,
+    @Body() changes: UpdateTicketRequest,
+  ): Promise<void> {
+    return this.commandBus.execute(new UpdateTicketCommand(weddingId, id, changes));
   }
 
   @Patch(':id/move')
@@ -73,10 +68,12 @@ export class TicketsController {
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: ErrorResponse })
-  move(@Param('id') id: string, @Body() { status, position }: MoveTicketRequest): Promise<void> {
-    return this.commandBus.execute(
-      new MoveTicketCommand(this.config.weddingId, id, status, position),
-    );
+  move(
+    @CurrentWeddingId() weddingId: string,
+    @Param('id') id: string,
+    @Body() { status, position }: MoveTicketRequest,
+  ): Promise<void> {
+    return this.commandBus.execute(new MoveTicketCommand(weddingId, id, status, position));
   }
 
   @Delete(':id')
@@ -86,7 +83,7 @@ export class TicketsController {
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: ErrorResponse })
-  delete(@Param('id') id: string): Promise<void> {
-    return this.commandBus.execute(new DeleteTicketCommand(this.config.weddingId, id));
+  delete(@CurrentWeddingId() weddingId: string, @Param('id') id: string): Promise<void> {
+    return this.commandBus.execute(new DeleteTicketCommand(weddingId, id));
   }
 }

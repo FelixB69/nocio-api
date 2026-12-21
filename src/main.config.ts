@@ -6,7 +6,7 @@ import { GlobalExceptionFilter } from './shared/presentation/filters/exception.f
 import { createValidationPipe } from './shared/presentation/pipes/validation.pipe';
 
 export function configureApp(app: INestApplication): void {
-  app.enableCors({ origin: app.get<AppConfig>(APP_CONFIG).webOrigin });
+  app.enableCors({ origin: app.get<AppConfig>(APP_CONFIG).webOrigin, credentials: true });
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new GlobalExceptionFilter());
 

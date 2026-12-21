@@ -3,6 +3,11 @@ import { TicketStatus } from '@/contexts/board/ticket/domain/types/ticket-status
 
 const { TODO, IN_PROGRESS, DONE } = TicketStatus;
 
+export const SEED_WEDDING = {
+  id: '00000000-0000-4000-8000-000000000001',
+  invitationCode: '00000000-0000-4000-8000-000000000002',
+};
+
 export const SEED_CATEGORIES = [
   { name: 'Lieu', color: CategoryColor.GREEN },
   { name: 'Traiteur', color: CategoryColor.ORANGE },

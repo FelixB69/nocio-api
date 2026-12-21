@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { BoardResponse } from '@/contexts/board/ticket/presentation/dtos/board.response';
 import AppDataSource from '@/database/data-source';
 import { seed } from '@/database/seed/seed';
 import { TestApp } from './support/test-app';
@@ -21,6 +22,9 @@ describe('OpenAPI document', () => {
       '/tickets',
       '/tickets/{id}',
       '/tickets/{id}/move',
+      '/users/me',
+      '/wedding',
+      '/wedding/join',
     ]);
     const { TicketStatus, TicketResponse } = body.components.schemas;
     expect(TicketStatus?.enum).toEqual(['TODO', 'IN_PROGRESS', 'DONE']);
@@ -30,23 +34,40 @@ describe('OpenAPI document', () => {
 });
 
 describe('CORS', () => {
-  it('should allow the front only', async () => {
+  it('should allow the front only, with its cookies', async () => {
     const response = await app.http.get('/board').set('Origin', 'http://evil.example');
 
     expect(response.headers['access-control-allow-origin']).toBe('http://localhost:3000');
+    expect(response.headers['access-control-allow-credentials']).toBe('true');
   });
 });
 
 describe('Seed', () => {
   it('should add nothing the second time', async () => {
-    const weddingId = '00000000-0000-4000-8000-000000000001';
+    const first = await seed(AppDataSource);
+    const second = await seed(AppDataSource);
 
-    const first = await seed(AppDataSource, weddingId);
-    const second = await seed(AppDataSource, weddingId);
+    expect(first).toMatchObject({ categories: 7, tickets: 9 });
+    expect(second).toEqual({ ...first, categories: 0, tickets: 0 });
+  });
 
-    expect(first).toEqual({ categories: 7, tickets: 9 });
-    expect(second).toEqual({ categories: 0, tickets: 0 });
-    expect((await app.titles()).DONE).toEqual([
+  it('should give a board to join, given its invitation code', async () => {
+    const { invitationCode } = await seed(AppDataSource);
+    const cookies = await app.signUp({
+      name: 'Alice',
+      email: 'alice@nocio.example',
+      password: 'correct-horse',
+    });
+
+    await app.http
+      .post('/wedding/join')
+      .set('Cookie', cookies)
+      .send({ invitationCode })
+      .expect(204);
+
+    const response = await app.http.get('/board').set('Cookie', cookies).expect(200);
+    const { columns } = response.body as BoardResponse;
+    expect(columns[2]!.tickets.map(({ title }) => title)).toEqual([
       'Réserver la salle',
       'Rencontrer le groupe de musique',
     ]);

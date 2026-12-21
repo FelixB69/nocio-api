@@ -9,6 +9,7 @@ import {
   Unique,
 } from 'typeorm';
 import { CategoryEntity } from '@/contexts/board/category/infrastructure/entities/category.entity';
+import { WeddingEntity } from '@/contexts/wedding/infrastructure/entities/wedding.entity';
 import { TICKET_TITLE_MAX_LENGTH } from '../../domain/constants/ticket.constants';
 import { TicketStatus } from '../../domain/types/ticket-status';
 
@@ -24,6 +25,10 @@ export class TicketEntity {
 
   @Column({ type: 'uuid' })
   weddingId!: string;
+
+  @ManyToOne(() => WeddingEntity, { nullable: false })
+  @JoinColumn({ name: 'wedding_id', foreignKeyConstraintName: 'fk_tickets_wedding_id' })
+  wedding?: WeddingEntity;
 
   @Column({ type: 'varchar', length: TICKET_TITLE_MAX_LENGTH })
   title!: string;

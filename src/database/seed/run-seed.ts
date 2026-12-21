@@ -1,12 +1,12 @@
-import { loadConfig } from '@/config/app-config';
 import AppDataSource from '../data-source';
 import { seed } from './seed';
 
 async function main() {
   await AppDataSource.initialize();
   try {
-    const added = await seed(AppDataSource, loadConfig().weddingId);
+    const added = await seed(AppDataSource);
     console.log(`Seed: ${added.categories} categories and ${added.tickets} tickets added.`);
+    console.log(`Join this wedding with the invitation code ${added.invitationCode}.`);
   } finally {
     await AppDataSource.destroy();
   }

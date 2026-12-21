@@ -1,0 +1,9 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+export class WeddingResponse {
+  @ApiProperty({ type: String, format: 'uuid' })
+  readonly id!: string;
+
+  @ApiProperty({ type: String, format: 'uuid', description: 'To share with the partner' })
+  readonly invitationCode!: string;
+}

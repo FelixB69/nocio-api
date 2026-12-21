@@ -4,12 +4,25 @@ import { DataSource } from 'typeorm';
 import { loadConfig } from '@/config/app-config';
 import { CategoryEntity } from '@/contexts/board/category/infrastructure/entities/category.entity';
 import { TicketEntity } from '@/contexts/board/ticket/infrastructure/entities/ticket.entity';
+import { AccountEntity } from '@/contexts/user/infrastructure/entities/account.entity';
+import { SessionEntity } from '@/contexts/user/infrastructure/entities/session.entity';
+import { UserEntity } from '@/contexts/user/infrastructure/entities/user.entity';
+import { VerificationEntity } from '@/contexts/user/infrastructure/entities/verification.entity';
+import { WeddingEntity } from '@/contexts/wedding/infrastructure/entities/wedding.entity';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 const AppDataSource = new DataSource({
   type: 'postgres',
   url: loadConfig().databaseUrl,
-  entities: [CategoryEntity, TicketEntity],
+  entities: [
+    CategoryEntity,
+    TicketEntity,
+    UserEntity,
+    SessionEntity,
+    AccountEntity,
+    VerificationEntity,
+    WeddingEntity,
+  ],
   migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
   namingStrategy: new SnakeNamingStrategy(),
   synchronize: false,

@@ -5,14 +5,22 @@ import { CategoryMapper } from '@/contexts/board/category/infrastructure/mappers
 import { Ticket } from '@/contexts/board/ticket/domain/models/ticket';
 import { TicketEntity } from '@/contexts/board/ticket/infrastructure/entities/ticket.entity';
 import { TicketMapper } from '@/contexts/board/ticket/infrastructure/mappers/ticket.mapper';
-import { SEED_CATEGORIES, SEED_TICKETS } from './seed-data';
+import { WeddingEntity } from '@/contexts/wedding/infrastructure/entities/wedding.entity';
+import { SEED_CATEGORIES, SEED_WEDDING, SEED_TICKETS } from './seed-data';
 
-export function seed(dataSource: DataSource, weddingId: string) {
+export function seed(dataSource: DataSource) {
   return dataSource.transaction(async (manager) => {
     const categories = manager.getRepository(CategoryEntity);
     const tickets = manager.getRepository(TicketEntity);
     const now = new Date();
     const added = { categories: 0, tickets: 0 };
+
+    const weddings = manager.getRepository(WeddingEntity);
+    const weddingId = SEED_WEDDING.id;
+    if (!(await weddings.existsBy({ id: weddingId }))) {
+      await weddings.insert({ ...SEED_WEDDING, createdAt: now });
+    }
+    const { invitationCode } = await weddings.findOneByOrFail({ id: weddingId });
 
     const existing = await categories.findBy({ weddingId });
     const idByName = new Map(existing.map(({ id, name }) => [name.toLowerCase(), id]));
@@ -38,6 +46,6 @@ export function seed(dataSource: DataSource, weddingId: string) {
       added.tickets += 1;
     }
 
-    return added;
+    return { ...added, invitationCode };
   });
 }

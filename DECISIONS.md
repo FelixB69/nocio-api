@@ -45,3 +45,24 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **Champ inconnu** : il est refusé (400) plutôt qu'ignoré.
 - **Identifiant mal formé** : 400 `ID.INVALID`. Un identifiant valide mais inconnu répond 404.
 - **Base e2e** : les tests vident les tables et refusent donc toute base dont le nom ne finit pas par `_test`.
+
+## Utilisateurs et authentification
+
+- **Better Auth, sans couche domaine** : la bibliothèque porte les règles des comptes et des sessions. Le contexte `user` ne contient que sa configuration, ses tables et `GET /users/me`.
+- **Tables créées par nos migrations TypeORM**, pas par le CLI de Better Auth : une seule chaîne de migrations. Un test e2e vérifie que le schéma est bien celui que Better Auth attend, y compris après une mise à jour.
+- **Migration obligatoire avant le démarrage** : Better Auth contrôle le schéma. S'il manque une table, toutes les routes répondent 500.
+- **Session exigée par défaut** : une nouvelle route est protégée sans rien écrire. `@AllowAnonymous()` ouvre une route ; aucune ne l'est aujourd'hui, à part celles de Better Auth et la documentation.
+- **Secret** : une valeur locale par défaut évite le `.env`. L'API refuse de démarrer sans `BETTER_AUTH_SECRET` si `NODE_ENV` vaut `production`.
+- **Erreurs de `/api/auth`** : elles ont un `code` et un `message` en anglais. Le front traduira à partir du `code`.
+- **Pas encore fait** : emails (vérification, mot de passe oublié), connexion Google.
+
+## Mariages
+
+- **Un utilisateur a zéro ou un mariage** : une colonne `users.wedding_id`, sans table de membres ni rôles. Les deux personnes ont les mêmes droits.
+- **Créer ou rejoindre, après l'inscription** : rien n'est créé automatiquement, sinon la deuxième personne aurait un mariage vide à abandonner.
+- **Code d'invitation** : un UUID, permanent et réutilisable. Il ne se révoque pas encore.
+- **Pas de changement de mariage** : 409 si l'utilisateur en a déjà un. Il perdrait sinon l'accès à ses tickets.
+- **`weddingId` refusé par Better Auth** (`input: false`) : seul un code d'invitation donne accès à un mariage.
+- **Sans mariage** : le tableau répond 404 `WEDDING.NOT_FOUND`.
+- **Le mariage vient toujours de la session** (`CurrentWeddingId`), jamais de la requête.
+- **Tickets et catégories liés à `weddings`** par une clé étrangère. La migration crée d'abord le mariage des données qui existaient avant cette table.

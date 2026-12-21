@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { Server } from 'node:http';
 import request from 'supertest';
@@ -8,27 +8,59 @@ import type { BoardResponse } from '@/contexts/board/ticket/presentation/dtos/bo
 import { configureApp } from '@/main.config';
 
 export class TestApp {
+  private cookies: string[] = [];
+
   private constructor(private readonly app: INestApplication<Server>) {}
 
   static async start(): Promise<TestApp> {
     const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    const app = module.createNestApplication<INestApplication<Server>>({ logger: false });
+    const app = module.createNestApplication<INestApplication<Server>>({
+      logger: false,
+      bodyParser: false,
+    });
     configureApp(app);
     // One listening server, so that concurrent requests really reach the API together.
     await app.listen(0);
     return new TestApp(app);
   }
 
+  /** Sends the session opened by `openWedding`, if any. */
   get http() {
-    return request(this.app.getHttpServer());
+    return request.agent(this.app.getHttpServer()).set('Cookie', this.cookies);
+  }
+
+  async openWedding(): Promise<void> {
+    await this.reset();
+    this.cookies = await this.signUp({
+      name: 'Alice',
+      email: 'alice@nocio.example',
+      password: 'correct-horse',
+    });
+    await this.http.post('/wedding').expect(201);
+  }
+
+  async clearBoard(): Promise<void> {
+    await this.app.get(DataSource).query('TRUNCATE tickets, categories');
   }
 
   async reset(): Promise<void> {
-    await this.app.get(DataSource).query('TRUNCATE tickets, categories');
+    this.cookies = [];
+    await this.app
+      .get(DataSource)
+      .query('TRUNCATE tickets, categories, users, verifications, weddings CASCADE');
+  }
+
+  get<T>(token: Type<T>): T {
+    return this.app.get(token, { strict: false });
   }
 
   stop(): Promise<void> {
     return this.app.close();
+  }
+
+  async signUp(user: { name: string; email: string; password: string }): Promise<string[]> {
+    const response = await this.http.post('/api/auth/sign-up/email').send(user).expect(200);
+    return response.get('Set-Cookie')!;
   }
 
   async createTicket(title: string, categoryId?: string): Promise<string> {

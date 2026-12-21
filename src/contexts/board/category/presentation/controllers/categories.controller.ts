@@ -5,7 +5,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Inject,
   Param,
   Patch,
   Post,
@@ -21,9 +20,9 @@ import {
   ApiOperation,
   ApiParam,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { AppConfig } from '@/config/app-config';
-import { APP_CONFIG } from '@/config/config.module';
+import { CurrentWeddingId } from '@/contexts/wedding/presentation/decorators/current-wedding-id';
 import { CreatedResponse } from '@/shared/presentation/dtos/created.response';
 import { ErrorResponse } from '@/shared/presentation/dtos/error.response';
 import { CreateCategoryCommand } from '../../application/commands/create-category/create-category.command';
@@ -35,19 +34,19 @@ import { CreateCategoryRequest } from '../dtos/create-category.request';
 import { UpdateCategoryRequest } from '../dtos/update-category.request';
 
 @ApiTags('categories')
+@ApiUnauthorizedResponse({ type: ErrorResponse })
 @Controller('categories')
 export class CategoriesController {
   constructor(
     private readonly commandBus: CommandBus,
     private readonly queryBus: QueryBus,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   @Get()
   @ApiOperation({ summary: 'List the categories by name', operationId: 'listCategories' })
   @ApiOkResponse({ type: CategoryResponse, isArray: true })
-  list(): Promise<CategoryResponse[]> {
-    return this.queryBus.execute(new ListCategoriesQuery(this.config.weddingId));
+  list(@CurrentWeddingId() weddingId: string): Promise<CategoryResponse[]> {
+    return this.queryBus.execute(new ListCategoriesQuery(weddingId));
   }
 
   @Post()
@@ -55,10 +54,11 @@ export class CategoriesController {
   @ApiCreatedResponse({ type: CreatedResponse })
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiConflictResponse({ type: ErrorResponse, description: 'The name is already used' })
-  async create(@Body() { name, color }: CreateCategoryRequest): Promise<CreatedResponse> {
-    const id = await this.commandBus.execute(
-      new CreateCategoryCommand(this.config.weddingId, name, color),
-    );
+  async create(
+    @CurrentWeddingId() weddingId: string,
+    @Body() { name, color }: CreateCategoryRequest,
+  ): Promise<CreatedResponse> {
+    const id = await this.commandBus.execute(new CreateCategoryCommand(weddingId, name, color));
     return { id };
   }
 
@@ -70,8 +70,12 @@ export class CategoriesController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: ErrorResponse })
   @ApiConflictResponse({ type: ErrorResponse, description: 'The name is already used' })
-  update(@Param('id') id: string, @Body() changes: UpdateCategoryRequest): Promise<void> {
-    return this.commandBus.execute(new UpdateCategoryCommand(this.config.weddingId, id, changes));
+  update(
+    @CurrentWeddingId() weddingId: string,
+    @Param('id') id: string,
+    @Body() changes: UpdateCategoryRequest,
+  ): Promise<void> {
+    return this.commandBus.execute(new UpdateCategoryCommand(weddingId, id, changes));
   }
 
   @Delete(':id')
@@ -84,7 +88,7 @@ export class CategoriesController {
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: ErrorResponse })
-  delete(@Param('id') id: string): Promise<void> {
-    return this.commandBus.execute(new DeleteCategoryCommand(this.config.weddingId, id));
+  delete(@CurrentWeddingId() weddingId: string, @Param('id') id: string): Promise<void> {
+    return this.commandBus.execute(new DeleteCategoryCommand(weddingId, id));
   }
 }

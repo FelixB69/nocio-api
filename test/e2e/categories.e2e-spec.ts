@@ -4,8 +4,9 @@ import { TestApp } from './support/test-app';
 let app: TestApp;
 beforeAll(async () => {
   app = await TestApp.start();
+  await app.openWedding();
 });
-beforeEach(() => app.reset());
+beforeEach(() => app.clearBoard());
 afterAll(() => app.stop());
 
 const UNKNOWN_ID = '00000000-0000-4000-8000-00000000ffff';

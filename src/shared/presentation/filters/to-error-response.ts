@@ -19,6 +19,10 @@ const INTERNAL_ERROR: HttpError = {
 };
 
 const GENERIC_BODIES: Partial<Record<number, ErrorResponse>> = {
+  [HttpStatus.UNAUTHORIZED]: {
+    code: 'AUTH.UNAUTHENTICATED',
+    message: 'Vous devez être connecté.',
+  },
   [HttpStatus.NOT_FOUND]: { code: 'ROUTE.NOT_FOUND', message: "Cette route n'existe pas." },
   [HttpStatus.PAYLOAD_TOO_LARGE]: {
     code: 'REQUEST.TOO_LARGE',

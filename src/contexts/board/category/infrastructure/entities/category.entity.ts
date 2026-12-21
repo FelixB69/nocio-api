@@ -1,4 +1,5 @@
-import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import { WeddingEntity } from '@/contexts/wedding/infrastructure/entities/wedding.entity';
 import { CATEGORY_NAME_MAX_LENGTH } from '../../domain/constants/category.constants';
 import { CategoryColor } from '../../domain/types/category-color';
 
@@ -16,6 +17,10 @@ export class CategoryEntity {
 
   @Column({ type: 'uuid' })
   weddingId!: string;
+
+  @ManyToOne(() => WeddingEntity, { nullable: false })
+  @JoinColumn({ name: 'wedding_id', foreignKeyConstraintName: 'fk_categories_wedding_id' })
+  wedding?: WeddingEntity;
 
   @Column({ type: 'varchar', length: CATEGORY_NAME_MAX_LENGTH })
   name!: string;

@@ -1,23 +1,21 @@
-import { Controller, Get, Inject } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { AppConfig } from '@/config/app-config';
-import { APP_CONFIG } from '@/config/config.module';
+import { ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { CurrentWeddingId } from '@/contexts/wedding/presentation/decorators/current-wedding-id';
+import { ErrorResponse } from '@/shared/presentation/dtos/error.response';
 import { GetBoardQuery } from '../../application/queries/get-board/get-board.query';
 import { BoardResponse } from '../dtos/board.response';
 
 @ApiTags('board')
+@ApiUnauthorizedResponse({ type: ErrorResponse })
 @Controller('board')
 export class BoardController {
-  constructor(
-    private readonly queryBus: QueryBus,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
-  ) {}
+  constructor(private readonly queryBus: QueryBus) {}
 
   @Get()
   @ApiOperation({ summary: 'Get the three columns and their tickets', operationId: 'getBoard' })
   @ApiOkResponse({ type: BoardResponse })
-  get(): Promise<BoardResponse> {
-    return this.queryBus.execute(new GetBoardQuery(this.config.weddingId));
+  get(@CurrentWeddingId() weddingId: string): Promise<BoardResponse> {
+    return this.queryBus.execute(new GetBoardQuery(weddingId));
   }
 }
