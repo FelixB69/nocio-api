@@ -1,3 +1,7 @@
 {$API_DOMAIN} {
 	reverse_proxy api:3001
 }
+
+{$WEB_ORIGIN} {
+	reverse_proxy web:80
+}
