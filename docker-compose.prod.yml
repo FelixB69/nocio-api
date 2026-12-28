@@ -1,0 +1,58 @@
+name: nocio-prod
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nocio
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: nocio
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nocio -d nocio']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    command: ['node', 'node_modules/typeorm/cli.js', '-d', 'dist/database/data-source.js', 'migration:run']
+    environment:
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      DATABASE_URL: postgres://nocio:${DB_PASSWORD:?}@db:5432/nocio
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      WEB_ORIGIN: ${WEB_ORIGIN:?}
+      BETTER_AUTH_URL: https://${API_DOMAIN:?}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      DATABASE_URL: postgres://nocio:${DB_PASSWORD:?}@db:5432/nocio
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - api
+
+volumes:
+  postgres-data:
+  caddy-data:
