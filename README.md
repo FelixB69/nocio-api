@@ -50,6 +50,12 @@ Le tableau, les tickets et les catégories sont ceux du mariage de l’utilisate
 
 Une migration déjà commitée ne se modifie jamais : on en ajoute une autre.
 
+## Sauvegardes
+
+En production, `scripts/backup.sh` enregistre la base dans `~/nocio-backups` (14 jours conservés). Si `BACKUP_REMOTE` est défini dans `.env`, il la copie aussi avec rclone hors du serveur (30 jours conservés). Il se lance chaque nuit par cron.
+
+`scripts/restore.sh <fichier.dump>` remplace la base par une sauvegarde, après confirmation. L'ancienne base est renommée `nocio_before_<date>`, pas supprimée.
+
 ## Licence
 
 Tous droits réservés. Le code est public pour consultation uniquement : toute copie, modification, diffusion ou exploitation sans accord écrit est interdite et peut constituer une contrefaçon. Voir [LICENSE](LICENSE).

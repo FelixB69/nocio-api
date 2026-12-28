@@ -18,7 +18,8 @@ services:
 
   migrate:
     build: .
-    command: ['node', 'node_modules/typeorm/cli.js', '-d', 'dist/database/data-source.js', 'migration:run']
+    command:
+      ['node', 'node_modules/typeorm/cli.js', '-d', 'dist/database/data-source.js', 'migration:run']
     environment:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
       DATABASE_URL: postgres://nocio:${DB_PASSWORD:?}@db:5432/nocio
