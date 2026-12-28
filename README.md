@@ -56,6 +56,10 @@ Elles sont manuelles. En production, `scripts/backup.sh` enregistre la base dans
 
 `scripts/restore.sh ~/nocio-backups/nocio.dump` remplace la base par la sauvegarde, après confirmation. L'ancienne base est renommée `nocio_before_<date>`, pas supprimée.
 
+## Consulter la base de production
+
+Postgres n'écoute que sur `127.0.0.1:5432` du serveur. S'y connecter par un tunnel SSH, avec l'utilisateur et la base `nocio` et le `DB_PASSWORD` du `.env`.
+
 ## Licence
 
 Tous droits réservés. Le code est public pour consultation uniquement : toute copie, modification, diffusion ou exploitation sans accord écrit est interdite et peut constituer une contrefaçon. Voir [LICENSE](LICENSE).
