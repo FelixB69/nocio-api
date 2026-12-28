@@ -52,9 +52,9 @@ Une migration déjà commitée ne se modifie jamais : on en ajoute une autre.
 
 ## Sauvegardes
 
-En production, `scripts/backup.sh` enregistre la base dans `~/nocio-backups` (14 jours conservés). Si `BACKUP_REMOTE` est défini dans `.env`, il la copie aussi avec rclone hors du serveur (30 jours conservés). Il se lance chaque nuit par cron.
+Elles sont manuelles. En production, `scripts/backup.sh` enregistre la base dans `~/nocio-backups/nocio.dump`. Si `BACKUP_REMOTE` est défini dans `.env`, il la copie aussi avec rclone hors du serveur. Chaque sauvegarde remplace la précédente, sauf si elle échoue.
 
-`scripts/restore.sh <fichier.dump>` remplace la base par une sauvegarde, après confirmation. L'ancienne base est renommée `nocio_before_<date>`, pas supprimée.
+`scripts/restore.sh ~/nocio-backups/nocio.dump` remplace la base par la sauvegarde, après confirmation. L'ancienne base est renommée `nocio_before_<date>`, pas supprimée.
 
 ## Licence
 
