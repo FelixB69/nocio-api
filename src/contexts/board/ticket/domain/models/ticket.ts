@@ -5,6 +5,7 @@ import { TicketDeleted } from '../events/ticket-deleted.event';
 import { TicketMoved } from '../events/ticket-moved.event';
 import { TicketUpdated } from '../events/ticket-updated.event';
 import { TicketStatus } from '../types/ticket-status';
+import { TicketDueDate } from '../value-objects/ticket-due-date';
 import { TicketId } from '../value-objects/ticket-id';
 import { TicketTitle } from '../value-objects/ticket-title';
 
@@ -13,6 +14,7 @@ export interface TicketSnapshot {
   readonly weddingId: string;
   readonly title: string;
   readonly description: string | null;
+  readonly dueDate: string | null;
   readonly status: TicketStatus;
   readonly position: number;
   readonly categoryId: string | null;
@@ -24,15 +26,19 @@ export interface NewTicket {
   readonly weddingId: string;
   readonly title: string;
   readonly description: string | null;
+  readonly dueDate: string | null;
   readonly categoryId: string | null;
   readonly position: number;
 }
 
-export type TicketChanges = Partial<Pick<NewTicket, 'title' | 'description' | 'categoryId'>>;
+export type TicketChanges = Partial<
+  Pick<NewTicket, 'title' | 'description' | 'dueDate' | 'categoryId'>
+>;
 
 interface TicketProps {
   title: TicketTitle;
   description: string | null;
+  dueDate: TicketDueDate | null;
   status: TicketStatus;
   position: number;
   categoryId: CategoryId | null;
@@ -53,6 +59,7 @@ export class Ticket extends AggregateRoot<TicketId> {
     const ticket = new Ticket(TicketId.generate(), input.weddingId, {
       title: TicketTitle.create(input.title),
       description: normalizeDescription(input.description),
+      dueDate: parseDueDate(input.dueDate),
       status: TicketStatus.TODO,
       position: input.position,
       categoryId: parseCategoryId(input.categoryId),
@@ -67,6 +74,7 @@ export class Ticket extends AggregateRoot<TicketId> {
     return new Ticket(TicketId.from(snapshot.id), snapshot.weddingId, {
       title: TicketTitle.create(snapshot.title),
       description: snapshot.description,
+      dueDate: parseDueDate(snapshot.dueDate),
       status: snapshot.status,
       position: snapshot.position,
       categoryId: parseCategoryId(snapshot.categoryId),
@@ -94,16 +102,18 @@ export class Ticket extends AggregateRoot<TicketId> {
       changes.description === undefined
         ? props.description
         : normalizeDescription(changes.description);
+    const dueDate = changes.dueDate === undefined ? props.dueDate : parseDueDate(changes.dueDate);
     const categoryId =
       changes.categoryId === undefined ? props.categoryId : parseCategoryId(changes.categoryId);
 
     const unchanged =
       title.equals(props.title) &&
       description === props.description &&
+      dueDate?.value === props.dueDate?.value &&
       categoryId?.value === props.categoryId?.value;
     if (unchanged) return;
 
-    Object.assign(props, { title, description, categoryId, updatedAt: now });
+    Object.assign(props, { title, description, dueDate, categoryId, updatedAt: now });
     this.addDomainEvent(new TicketUpdated(this.id.value, this.weddingId, now));
   }
 
@@ -124,12 +134,13 @@ export class Ticket extends AggregateRoot<TicketId> {
   }
 
   toSnapshot(): TicketSnapshot {
-    const { title, categoryId, ...rest } = this.props;
+    const { title, dueDate, categoryId, ...rest } = this.props;
     return {
       ...rest,
       id: this.id.value,
       weddingId: this.weddingId,
       title: title.value,
+      dueDate: dueDate?.value ?? null,
       categoryId: categoryId?.value ?? null,
     };
   }
@@ -137,6 +148,10 @@ export class Ticket extends AggregateRoot<TicketId> {
 
 function normalizeDescription(raw: string | null): string | null {
   return raw?.trim() || null;
+}
+
+function parseDueDate(raw: string | null): TicketDueDate | null {
+  return raw === null ? null : TicketDueDate.create(raw);
 }
 
 function parseCategoryId(raw: string | null): CategoryId | null {

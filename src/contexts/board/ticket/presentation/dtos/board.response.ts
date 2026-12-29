@@ -17,6 +17,9 @@ export class TicketResponse implements BoardTicketReadModel {
   @ApiProperty({ type: String, nullable: true })
   readonly description!: string | null;
 
+  @ApiProperty({ type: String, format: 'date', nullable: true, example: '2027-01-14' })
+  readonly dueDate!: string | null;
+
   @ApiProperty({ enum: TicketStatus, enumName: 'TicketStatus' })
   readonly status!: TicketStatus;
 

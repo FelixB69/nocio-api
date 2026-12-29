@@ -20,6 +20,7 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **`position` d'un déplacement** : c'est l'index dans la colonne d'arrivée une fois le ticket retiré de sa place actuelle. Une valeur trop grande place le ticket en bas ; une valeur négative ou non entière est refusée.
 - **Tickets décalés** : ils n'émettent pas d'event et leur `updatedAt` ne change pas, seul le ticket déplacé est modifié.
 - **Description vide** : elle est enregistrée comme `null`.
+- **Échéance d'un ticket** : un jour sans heure ni fuseau, facultatif, comme la date du mariage. Un jour passé est accepté, sinon un ticket en retard ne se modifierait plus. L'API ne dit pas qu'un ticket est en retard : « aujourd'hui » dépend du fuseau de l'utilisateur. L'échéance ne change pas l'ordre des colonnes, qui reste manuel.
 - **Nom de catégorie** : 50 caractères maximum.
 - **Palette** : neuf clés (`GRAY`, `RED`, …). Le front choisit les teintes.
 
@@ -33,7 +34,7 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 
 ## Phase 4 : cas d'usage
 
-- **`description` et `categoryId` en `PATCH`** : un champ absent ne change pas, `null` l'efface.
+- **`description`, `dueDate` et `categoryId` en `PATCH`** : un champ absent ne change pas, `null` l'efface.
 - **Suppression d'un ticket** : la colonne est renumérotée dans la même transaction.
 - **`updatedAt` des tickets d'une catégorie supprimée** : il ne change pas, c'est la clé étrangère qui retire la catégorie.
 - **Repositories en mémoire** : ils sont dans `infrastructure/repositories/`, à côté des versions TypeORM. Ils stockent des lignes et non des agrégats : un oubli de `save` fait échouer les tests.
@@ -102,6 +103,7 @@ Le code ne contient aucun commentaire : ce qui surprend est expliqué ici.
 - **Corps des requêtes** : Better Auth lit le corps brut. L'analyse de Nest est donc désactivée dans `main.ts`, le module de Better Auth s'en charge pour les autres routes.
 - **CORS** : réglé une seule fois dans `configureApp`, d'où `disableTrustedOriginsCors`.
 - **`database.module.ts`** : Nest rappelle la fabrique quand une connexion échoue, et enregistrer deux fois la même source dans `typeorm-transactional` lève une erreur.
+- **`CAST(ticket.dueDate AS text)`** : `getRawMany` contourne les conversions de TypeORM, et le pilote Postgres transforme alors un jour en `Date` à minuit, heure du serveur. En JSON, il pourrait reculer d'un jour. TypeORM ne reconnaît pas `ticket.dueDate::text`.
 - **`migration-generate.sh`** : TypeORM importe ses types comme des valeurs, ce que Node refuse. Le script corrige l'import.
 - **Erreurs d'analyse du corps** : celles d'Express ne sont pas des `HttpException`, mais elles ont un `status`.
 - **Tests e2e** : une seule base partagée, donc un fichier à la fois.

@@ -36,6 +36,9 @@ export class TicketEntity {
   @Column({ type: 'text', nullable: true })
   description!: string | null;
 
+  @Column({ type: 'date', nullable: true })
+  dueDate!: string | null;
+
   @Column({ type: 'varchar', length: 20 })
   status!: TicketStatus;
 

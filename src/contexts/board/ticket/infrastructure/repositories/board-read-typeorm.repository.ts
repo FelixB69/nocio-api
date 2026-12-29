@@ -28,6 +28,7 @@ export class BoardReadTypeormRepository implements BoardReadRepository {
       .select('ticket.id', 'id')
       .addSelect('ticket.title', 'title')
       .addSelect('ticket.description', 'description')
+      .addSelect('CAST(ticket.dueDate AS text)', 'dueDate')
       .addSelect('ticket.status', 'status')
       .addSelect('ticket.position', 'position')
       .addSelect('ticket.createdAt', 'createdAt')

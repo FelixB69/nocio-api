@@ -9,6 +9,7 @@ const row = (id: string, status: TicketStatus, position: number): BoardTicketRea
   id,
   title: id,
   description: null,
+  dueDate: null,
   status,
   position,
   category: null,

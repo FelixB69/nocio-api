@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { CategoryId } from '@/contexts/board/category/domain/value-objects/category-id';
-import { TicketTitleRequiredError, TicketTitleTooLongError } from '../errors/ticket.errors';
+import {
+  InvalidTicketDueDateError,
+  TicketTitleRequiredError,
+  TicketTitleTooLongError,
+} from '../errors/ticket.errors';
 import { TicketCreated } from '../events/ticket-created.event';
 import { TicketDeleted } from '../events/ticket-deleted.event';
 import { TicketMoved } from '../events/ticket-moved.event';
@@ -9,12 +13,15 @@ import { Ticket } from '../models/ticket';
 import { TicketStatus } from '../types/ticket-status';
 import { NOW, WEDDING_ID, YESTERDAY, aTicket } from './ticket-fixtures';
 
-const create = (input: { title?: string; description?: string | null } = {}) =>
+const create = (
+  input: { title?: string; description?: string | null; dueDate?: string | null } = {},
+) =>
   Ticket.create(
     {
       weddingId: WEDDING_ID,
       title: input.title ?? 'Choisir le traiteur',
       description: input.description ?? null,
+      dueDate: input.dueDate ?? null,
       categoryId: null,
       position: 3,
     },
@@ -23,13 +30,18 @@ const create = (input: { title?: string; description?: string | null } = {}) =>
 
 describe('Ticket.create', () => {
   it('should start in TODO at the given position, given a valid title', () => {
-    const ticket = create({ title: '  Choisir le traiteur  ', description: ' Trois devis ' });
+    const ticket = create({
+      title: '  Choisir le traiteur  ',
+      description: ' Trois devis ',
+      dueDate: '2027-01-14',
+    });
 
     expect(ticket.toSnapshot()).toEqual({
       id: ticket.id.value,
       weddingId: WEDDING_ID,
       title: 'Choisir le traiteur',
       description: 'Trois devis',
+      dueDate: '2027-01-14',
       status: TicketStatus.TODO,
       position: 3,
       categoryId: null,
@@ -57,6 +69,10 @@ describe('Ticket.create', () => {
     expect(() => create({ title })).toThrow(TicketTitleRequiredError);
   });
 
+  it('should reject the ticket, given a due date that does not exist', () => {
+    expect(() => create({ dueDate: '2027-02-30' })).toThrow(InvalidTicketDueDateError);
+  });
+
   it('should accept 120 characters and reject 121, given a long title', () => {
     expect(create({ title: 'a'.repeat(120) }).title.value).toHaveLength(120);
     expect(() => create({ title: 'a'.repeat(121) })).toThrow(TicketTitleTooLongError);
@@ -66,13 +82,18 @@ describe('Ticket.create', () => {
 describe('Ticket.update', () => {
   it('should leave the other fields as is, given only a title', () => {
     const categoryId = CategoryId.generate();
-    const ticket = aTicket({ description: 'Notes', categoryId: categoryId.value });
+    const ticket = aTicket({
+      description: 'Notes',
+      dueDate: '2027-01-14',
+      categoryId: categoryId.value,
+    });
 
     ticket.update({ title: 'Nouveau titre' }, NOW);
 
     expect(ticket.toSnapshot()).toMatchObject({
       title: 'Nouveau titre',
       description: 'Notes',
+      dueDate: '2027-01-14',
       categoryId: categoryId.value,
       createdAt: YESTERDAY,
       updatedAt: NOW,
@@ -82,18 +103,38 @@ describe('Ticket.update', () => {
     ]);
   });
 
-  it('should remove the category and the description, given null', () => {
-    const ticket = aTicket({ description: 'Notes', categoryId: CategoryId.generate().value });
+  it('should remove every optional field, given null', () => {
+    const ticket = aTicket({
+      description: 'Notes',
+      dueDate: '2027-01-14',
+      categoryId: CategoryId.generate().value,
+    });
 
-    ticket.update({ categoryId: null, description: null }, NOW);
+    ticket.update({ categoryId: null, description: null, dueDate: null }, NOW);
 
-    expect(ticket.toSnapshot()).toMatchObject({ categoryId: null, description: null });
+    expect(ticket.toSnapshot()).toMatchObject({
+      categoryId: null,
+      description: null,
+      dueDate: null,
+    });
+  });
+
+  it('should record the change, given only another due date', () => {
+    const ticket = aTicket({ dueDate: '2027-01-14' });
+
+    ticket.update({ dueDate: '2027-01-15' }, NOW);
+
+    expect(ticket.toSnapshot()).toMatchObject({ dueDate: '2027-01-15', updatedAt: NOW });
+    expect(ticket.pullDomainEvents()).toHaveLength(1);
   });
 
   it('should do nothing, given identical values', () => {
-    const ticket = aTicket({ title: 'Titre', description: 'Notes' });
+    const ticket = aTicket({ title: 'Titre', description: 'Notes', dueDate: '2027-01-14' });
 
-    ticket.update({ title: ' Titre ', description: 'Notes', categoryId: null }, NOW);
+    ticket.update(
+      { title: ' Titre ', description: 'Notes', dueDate: '2027-01-14', categoryId: null },
+      NOW,
+    );
 
     expect(ticket.toSnapshot().updatedAt).toEqual(YESTERDAY);
     expect(ticket.pullDomainEvents()).toEqual([]);

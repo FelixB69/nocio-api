@@ -12,6 +12,11 @@ export class CreateTicketRequest {
   @IsString()
   readonly description?: string | null;
 
+  @ApiPropertyOptional({ type: String, format: 'date', nullable: true, example: '2027-01-14' })
+  @IsOptional()
+  @IsString()
+  readonly dueDate?: string | null;
+
   @ApiPropertyOptional({ type: String, format: 'uuid', nullable: true })
   @IsOptional()
   @IsUUID()

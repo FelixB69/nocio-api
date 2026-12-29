@@ -66,7 +66,9 @@ describe('CreateTicketHandler', () => {
   it('should add the ticket at the bottom of TODO and return its id, given a valid command', async () => {
     const { repository, handler } = setup(aColumn(TODO, ['A', 'B']));
 
-    const id = await handler.execute(new CreateTicketCommand(WEDDING_ID, 'C', 'Notes', categoryId));
+    const id = await handler.execute(
+      new CreateTicketCommand(WEDDING_ID, 'C', 'Notes', categoryId, '2027-01-14'),
+    );
 
     expect(repository.rows.get(id)).toMatchObject({
       title: 'C',
@@ -74,13 +76,14 @@ describe('CreateTicketHandler', () => {
       status: TODO,
       position: 2,
       categoryId,
+      dueDate: '2027-01-14',
     });
   });
 
   it('should publish the event after the commit, given a valid command', async () => {
     const { handler } = setup();
 
-    await handler.execute(new CreateTicketCommand(WEDDING_ID, 'A', null, null));
+    await handler.execute(new CreateTicketCommand(WEDDING_ID, 'A', null, null, null));
 
     expect(events.events).toEqual([expect.any(TicketCreated)]);
     expect(journal.entries).toEqual(['commit', 'publish']);
@@ -89,7 +92,9 @@ describe('CreateTicketHandler', () => {
   it('should store nothing, given an unknown category', async () => {
     const { repository, handler } = setup();
 
-    const execution = handler.execute(new CreateTicketCommand(WEDDING_ID, 'A', null, UNKNOWN_ID));
+    const execution = handler.execute(
+      new CreateTicketCommand(WEDDING_ID, 'A', null, UNKNOWN_ID, null),
+    );
 
     await expect(execution).rejects.toThrow(CategoryNotFoundError);
     expect(repository.rows.size).toBe(0);
@@ -99,7 +104,7 @@ describe('CreateTicketHandler', () => {
   it('should store nothing, given a blank title', async () => {
     const { repository, handler } = setup();
 
-    const execution = handler.execute(new CreateTicketCommand(WEDDING_ID, ' ', null, null));
+    const execution = handler.execute(new CreateTicketCommand(WEDDING_ID, ' ', null, null, null));
 
     await expect(execution).rejects.toThrow(TicketTitleRequiredError);
     expect(repository.rows.size).toBe(0);
@@ -120,6 +125,18 @@ describe('UpdateTicketHandler', () => {
 
     expect(repository.rows.get(id)).toMatchObject({ title: 'A', description: 'Notes', categoryId });
     expect(events.events).toEqual([expect.any(TicketUpdated)]);
+  });
+
+  it('should change the due date only, given only a due date', async () => {
+    const { repository, handler, id } = setup(aTicket({ title: 'A', categoryId }));
+
+    await handler.execute(new UpdateTicketCommand(WEDDING_ID, id, { dueDate: '2027-01-14' }));
+
+    expect(repository.rows.get(id)).toMatchObject({
+      title: 'A',
+      categoryId,
+      dueDate: '2027-01-14',
+    });
   });
 
   it('should remove the category, given null', async () => {

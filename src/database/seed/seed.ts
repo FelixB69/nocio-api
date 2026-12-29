@@ -42,6 +42,7 @@ export function seed(dataSource: DataSource) {
       const ticket = Ticket.reconstitute({
         ...data,
         weddingId,
+        dueDate: null,
         position: await tickets.countBy({ weddingId, status: data.status }),
         categoryId: category === null ? null : idByName.get(category.toLowerCase())!,
         createdAt: now,

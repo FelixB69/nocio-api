@@ -27,6 +27,14 @@ export class TicketTitleTooLongError extends InvalidInputError {
   }
 }
 
+export class InvalidTicketDueDateError extends InvalidInputError {
+  readonly code = 'TICKET.INVALID_DUE_DATE';
+
+  constructor() {
+    super('Due date does not exist');
+  }
+}
+
 export class InvalidTicketPositionError extends InvalidInputError {
   readonly code = 'TICKET.INVALID_POSITION';
 

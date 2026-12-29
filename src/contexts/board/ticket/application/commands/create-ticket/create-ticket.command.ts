@@ -6,6 +6,7 @@ export class CreateTicketCommand extends Command<string> {
     readonly title: string,
     readonly description: string | null,
     readonly categoryId: string | null,
+    readonly dueDate: string | null,
   ) {
     super();
   }

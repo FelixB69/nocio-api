@@ -7,6 +7,7 @@ export interface BoardTicketReadModel {
   readonly id: string;
   readonly title: string;
   readonly description: string | null;
+  readonly dueDate: string | null;
   readonly status: TicketStatus;
   readonly position: number;
   readonly category: CategoryReadModel | null;

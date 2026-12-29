@@ -36,9 +36,9 @@ export class TicketsController {
     @CurrentWeddingId() weddingId: string,
     @Body() body: CreateTicketRequest,
   ): Promise<CreatedResponse> {
-    const { title, description = null, categoryId = null } = body;
+    const { title, description = null, categoryId = null, dueDate = null } = body;
     const id = await this.commandBus.execute(
-      new CreateTicketCommand(weddingId, title, description, categoryId),
+      new CreateTicketCommand(weddingId, title, description, categoryId, dueDate),
     );
     return { id };
   }
@@ -46,7 +46,7 @@ export class TicketsController {
   @Patch(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: 'Change the title, the description or the category',
+    summary: 'Change the title, the description, the due date or the category',
     operationId: 'updateTicket',
   })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })

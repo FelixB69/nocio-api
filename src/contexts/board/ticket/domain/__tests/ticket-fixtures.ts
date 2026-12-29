@@ -12,6 +12,7 @@ export function aTicket(overrides: Partial<ReturnType<Ticket['toSnapshot']>> = {
     weddingId: WEDDING_ID,
     title: 'Réserver le lieu',
     description: null,
+    dueDate: null,
     status: TicketStatus.TODO,
     position: 0,
     categoryId: null,

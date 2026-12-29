@@ -17,7 +17,10 @@ describe('Board journey', () => {
     await app.createTicket('Premier');
     const id = await app.createTicket('Réserver la salle');
 
-    await app.http.patch(`/tickets/${id}`).send({ categoryId, description: 'Acompte' }).expect(204);
+    await app.http
+      .patch(`/tickets/${id}`)
+      .send({ categoryId, description: 'Acompte', dueDate: '2027-01-14' })
+      .expect(204);
     await app.http
       .patch(`/tickets/${id}/move`)
       .send({ status: 'IN_PROGRESS', position: 0 })
@@ -30,6 +33,7 @@ describe('Board journey', () => {
         id,
         title: 'Réserver la salle',
         description: 'Acompte',
+        dueDate: '2027-01-14',
         status: 'IN_PROGRESS',
         position: 0,
         category: { id: categoryId, name: 'Lieu', color: 'GREEN' },
@@ -93,12 +97,45 @@ describe('PATCH /tickets/:id', () => {
   });
 });
 
+describe('Due date', () => {
+  it('should give back the same day until it is cleared, given a ticket created with it', async () => {
+    const response = await app.http
+      .post('/tickets')
+      .send({ title: 'A', dueDate: '2027-06-19' })
+      .expect(201);
+    const { id } = response.body as { id: string };
+    const dueDate = async () => (await app.board()).columns[0]!.tickets[0]!.dueDate;
+    expect(await dueDate()).toBe('2027-06-19');
+
+    await app.http.patch(`/tickets/${id}/move`).send({ status: 'TODO', position: 0 }).expect(204);
+    await app.http.patch(`/tickets/${id}`).send({ title: 'B' }).expect(204);
+    expect(await dueDate()).toBe('2027-06-19');
+
+    await app.http.patch(`/tickets/${id}`).send({ dueDate: null }).expect(204);
+    expect(await dueDate()).toBeNull();
+  });
+
+  it('should be accepted, given a day already gone', async () => {
+    const id = await app.createTicket('A');
+
+    await app.http.patch(`/tickets/${id}`).send({ dueDate: '2020-01-01' }).expect(204);
+
+    expect((await app.board()).columns[0]!.tickets[0]!.dueDate).toBe('2020-01-01');
+  });
+});
+
 describe('Errors', () => {
   it.each([
     ['a missing title', {}, 'REQUEST.VALIDATION_FAILED'],
     ['a blank title', { title: '  ' }, 'TICKET.TITLE_REQUIRED'],
     ['a title of 121 characters', { title: 'a'.repeat(121) }, 'TICKET.TITLE_TOO_LONG'],
     ['an unknown field', { title: 'A', status: 'DONE' }, 'REQUEST.VALIDATION_FAILED'],
+    [
+      'a due date that does not exist',
+      { title: 'A', dueDate: '2027-02-30' },
+      'TICKET.INVALID_DUE_DATE',
+    ],
+    ['a due date that is not text', { title: 'A', dueDate: 20270114 }, 'REQUEST.VALIDATION_FAILED'],
     ['a malformed category id', { title: 'A', categoryId: '42' }, 'REQUEST.VALIDATION_FAILED'],
   ])('should answer 400 to POST /tickets, given %s', async (_, body, code) => {
     const response = await app.http.post('/tickets').send(body).expect(400);
