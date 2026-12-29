@@ -4,14 +4,16 @@ import {
   Journal,
   RecordingEventPublisher,
 } from '@/shared/application/__tests/fakes';
+import type { DomainEvent } from '@/shared/domain/domain-event';
 import { GuestGroupNotFoundError } from '../../domain/errors/guest.errors';
 import { GuestGroupCreated } from '../../domain/events/guest-group-created.event';
 import { GuestGroupDeleted } from '../../domain/events/guest-group-deleted.event';
 import { GuestGroupUpdated } from '../../domain/events/guest-group-updated.event';
 import { GuestsAnswered } from '../../domain/events/guests-answered.event';
-import { GuestGroup } from '../../domain/models/guest-group';
+import { GuestGroup, type GuestAnswer } from '../../domain/models/guest-group';
 import { GuestStatus } from '../../domain/types/guest-status';
 import { GuestGroupsInMemoryRepository } from '../../infrastructure/repositories/guest-groups-in-memory.repository';
+import type { SeatReleaser } from '../seat-releaser';
 import { AnswerForGuestsCommand } from '../commands/answer-for-guests/answer-for-guests.command';
 import { AnswerForGuestsHandler } from '../commands/answer-for-guests/answer-for-guests.handler';
 import { CreateGuestGroupCommand } from '../commands/create-guest-group/create-guest-group.command';
@@ -24,7 +26,7 @@ import { UpdateGuestGroupHandler } from '../commands/update-guest-group/update-g
 const WEDDING_ID = '00000000-0000-4000-8000-000000000001';
 const OTHER_WEDDING_ID = '00000000-0000-4000-8000-000000000002';
 const UNKNOWN_ID = '00000000-0000-4000-8000-00000000ffff';
-const { PENDING, ATTENDING } = GuestStatus;
+const { PENDING, ATTENDING, DECLINED } = GuestStatus;
 
 const aGroup = (name: string, ...names: string[]) =>
   GuestGroup.create(
@@ -35,18 +37,29 @@ const aGroup = (name: string, ...names: string[]) =>
 const couple = aGroup('Les voisins', 'Samir', 'Chloé');
 const granny = aGroup('Mamie Jo', 'Mamie Jo');
 const coupleId = couple.id.value;
-const samirId = couple.toSnapshot().guests[0]!.id;
+const [samirId, chloeId] = couple.toSnapshot().guests.map(({ id }) => id) as [string, string];
+
+class RecordingSeatReleaser implements SeatReleaser {
+  readonly guestIds: string[] = [];
+
+  async releaseSeats(weddingId: string, guestIds: readonly string[]): Promise<DomainEvent[]> {
+    this.guestIds.push(...guestIds);
+    return guestIds.map(() => ({ weddingId, occurredAt: new Date() }));
+  }
+}
 
 let journal: Journal;
 let events: RecordingEventPublisher;
 let transaction: FakeWeddingTransaction;
 let repository: GuestGroupsInMemoryRepository;
+let seatReleaser: RecordingSeatReleaser;
 
 beforeEach(() => {
   journal = new Journal();
   events = new RecordingEventPublisher(journal);
   transaction = new FakeWeddingTransaction(journal);
   repository = new GuestGroupsInMemoryRepository([couple, granny]);
+  seatReleaser = new RecordingSeatReleaser();
 });
 
 const guestsOf = (id: string) =>
@@ -101,10 +114,12 @@ describe('UpdateGuestGroupHandler', () => {
 });
 
 describe('AnswerForGuestsHandler', () => {
-  const execute = (weddingId: string, id: string) =>
-    new AnswerForGuestsHandler(repository, transaction, events).execute(
-      new AnswerForGuestsCommand(weddingId, id, [{ guestId: samirId, status: ATTENDING }]),
+  const answer = (weddingId: string, id: string, answers: GuestAnswer[]) =>
+    new AnswerForGuestsHandler(repository, seatReleaser, transaction, events).execute(
+      new AnswerForGuestsCommand(weddingId, id, answers),
     );
+  const execute = (weddingId: string, id: string) =>
+    answer(weddingId, id, [{ guestId: samirId, status: ATTENDING }]);
 
   it('should store the answer, given one guest of the group', async () => {
     await execute(WEDDING_ID, coupleId);
@@ -114,6 +129,18 @@ describe('AnswerForGuestsHandler', () => {
       { name: 'Chloé', status: PENDING },
     ]);
     expect(events.events).toEqual([expect.any(GuestsAnswered)]);
+    expect(journal.entries).toEqual(['commit', 'publish']);
+    expect(seatReleaser.guestIds).toEqual([]);
+  });
+
+  it('should release the seat of those who decline only, given two answers', async () => {
+    await answer(WEDDING_ID, coupleId, [
+      { guestId: samirId, status: ATTENDING },
+      { guestId: chloeId, status: DECLINED },
+    ]);
+
+    expect(seatReleaser.guestIds).toEqual([chloeId]);
+    expect(events.events).toHaveLength(2);
     expect(journal.entries).toEqual(['commit', 'publish']);
   });
 

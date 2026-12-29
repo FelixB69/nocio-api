@@ -10,6 +10,8 @@ import { UserEntity } from '@/contexts/user/infrastructure/entities/user.entity'
 import { VerificationEntity } from '@/contexts/user/infrastructure/entities/verification.entity';
 import { GuestEntity } from '@/contexts/guest/infrastructure/entities/guest.entity';
 import { GuestGroupEntity } from '@/contexts/guest/infrastructure/entities/guest-group.entity';
+import { SeatEntity } from '@/contexts/seating/infrastructure/entities/seat.entity';
+import { SeatingTableEntity } from '@/contexts/seating/infrastructure/entities/seating-table.entity';
 import { WeddingEntity } from '@/contexts/wedding/infrastructure/entities/wedding.entity';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
@@ -26,6 +28,8 @@ const AppDataSource = new DataSource({
     WeddingEntity,
     GuestGroupEntity,
     GuestEntity,
+    SeatingTableEntity,
+    SeatEntity,
   ],
   migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
   namingStrategy: new SnakeNamingStrategy(),

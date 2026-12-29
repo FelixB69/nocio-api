@@ -94,6 +94,22 @@ export const SEED_TICKETS: SeedTicket[] = [
   },
 ];
 
+export const SEED_TABLES = [
+  {
+    id: '00000000-0000-4000-8000-000000000301',
+    name: 'Mariés',
+    seatCount: 10,
+    isCoupleTable: true,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000302',
+    name: 'Roses',
+    seatCount: 10,
+    isCoupleTable: false,
+  },
+  { id: '00000000-0000-4000-8000-000000000303', name: 'Lilas', seatCount: 8, isCoupleTable: false },
+];
+
 interface SeedGuestGroup {
   readonly id: string;
   readonly name: string;

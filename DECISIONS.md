@@ -110,3 +110,16 @@ Le code ne contient aucun commentaire : ce qui surprend est expliqué ici.
 - **`migration-generate.sh`** : TypeORM importe ses types comme des valeurs, ce que Node refuse. Le script corrige l'import.
 - **Erreurs d'analyse du corps** : celles d'Express ne sont pas des `HttpException`, mais elles ont un `status`.
 - **Tests e2e** : une seule base partagée, donc un fichier à la fois.
+
+## Tables
+
+- **`SeatingTable` dans le code, `/tables` dans l'API** : « table » seul se confond avec les tables de la base.
+- **Une table, pas une chaise** : on sait qui est à quelle table, pas à côté de qui. `position` ne garde que l'ordre d'arrivée, pour un affichage stable.
+- **De 2 à 20 places** : le symbole demande au moins deux dragées. Nom de 20 caractères maximum, car il s'écrit au centre de la fleur.
+- **Table des mariés** : une seule par mariage, vérifiée sous le verrou du mariage et par un index unique partiel. Les mariés ne sont pas des invités : deux places leur sont réservées, sans ligne dans `seats`.
+- **`seats` a l'invité pour clé primaire** : la base elle-même refuse qu'un invité soit à deux tables. Supprimer un invité ou une table supprime la ligne.
+- **Places manquantes** : 409 `TABLE.NOT_ENOUGH_SEATS`, avec les places de la table et celles qu'il faudrait. Rien ne change, même si une partie des invités tenait. La même erreur sert pour placer, réduire les places ou choisir la table des mariés.
+- **Placer un invité déjà assis ailleurs** le déplace, dans la même transaction.
+- **Qui peut être placé** : ceux qui viennent et ceux qui n'ont pas encore répondu. Placer quelqu'un qui ne vient pas répond 409 `TABLE.GUEST_DECLINED`.
+- **Un invité qui décline perd sa place**, et ne la retrouve pas s'il change d'avis : elle a pu être donnée. Cela se fait dans la transaction de la réponse (`SeatReleaser`) et non par un event, qui n'est pas attendu : le front lirait un plan périmé juste après.
+- **`GET /tables` ne donne que les ids des invités** : le front a déjà la liste, avec les noms et les réponses.

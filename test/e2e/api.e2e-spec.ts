@@ -22,6 +22,10 @@ describe('OpenAPI document', () => {
       '/guest-groups',
       '/guest-groups/{id}',
       '/guest-groups/{id}/answers',
+      '/tables',
+      '/tables/{id}',
+      '/tables/{id}/guests',
+      '/tables/{id}/guests/{guestId}',
       '/tickets',
       '/tickets/{id}',
       '/tickets/{id}/move',
@@ -51,8 +55,8 @@ describe('Seed', () => {
     const first = await seed(AppDataSource);
     const second = await seed(AppDataSource);
 
-    expect(first).toMatchObject({ categories: 7, tickets: 9, guestGroups: 6 });
-    expect(second).toEqual({ ...first, categories: 0, tickets: 0, guestGroups: 0 });
+    expect(first).toMatchObject({ categories: 7, tickets: 9, guestGroups: 6, tables: 3 });
+    expect(second).toEqual({ ...first, categories: 0, tickets: 0, guestGroups: 0, tables: 0 });
   });
 
   it('should give a board to join, given its invitation code', async () => {

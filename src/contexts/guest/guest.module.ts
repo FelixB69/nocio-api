@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { SeatingModule } from '@/contexts/seating/seating.module';
 import { AnswerForGuestsHandler } from './application/commands/answer-for-guests/answer-for-guests.handler';
 import { CreateGuestGroupHandler } from './application/commands/create-guest-group/create-guest-group.handler';
 import { DeleteGuestGroupHandler } from './application/commands/delete-guest-group/delete-guest-group.handler';
@@ -13,7 +14,7 @@ import { GuestGroupsTypeormRepository } from './infrastructure/repositories/gues
 import { GuestGroupsController } from './presentation/controllers/guest-groups.controller';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([GuestGroupEntity])],
+  imports: [TypeOrmModule.forFeature([GuestGroupEntity]), SeatingModule],
   controllers: [GuestGroupsController],
   providers: [
     { provide: GUEST_GROUPS_REPOSITORY, useClass: GuestGroupsTypeormRepository },

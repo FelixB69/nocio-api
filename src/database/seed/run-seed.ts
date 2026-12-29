@@ -6,7 +6,7 @@ async function main() {
   try {
     const added = await seed(AppDataSource);
     console.log(
-      `Seed: ${added.categories} categories, ${added.tickets} tickets and ${added.guestGroups} guest groups added.`,
+      `Seed: ${added.categories} categories, ${added.tickets} tickets, ${added.guestGroups} guest groups and ${added.tables} tables added.`,
     );
     console.log(`Join this wedding with the invitation code ${added.invitationCode}.`);
   } finally {

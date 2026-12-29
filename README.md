@@ -42,7 +42,7 @@ Une fois connecté, l’utilisateur n’a pas encore de mariage. Il en crée un,
 | `PATCH /wedding`     | Change la date avec `{ date: "2027-06-19" }`, ou l’efface avec `null`                        |
 | `POST /wedding/join` | Rejoint un mariage avec `{ invitationCode }`                                                 |
 
-Le tableau, les tickets, les catégories et les invités sont ceux du mariage de l’utilisateur connecté. Pour retrouver les données d’exemple avec son compte, lancer `pnpm seed` puis rejoindre le mariage avec le code affiché.
+Le tableau, les tickets, les catégories, les invités et les tables sont ceux du mariage de l’utilisateur connecté. Pour retrouver les données d’exemple avec son compte, lancer `pnpm seed` puis rejoindre le mariage avec le code affiché.
 
 `GET /users/me` renvoie l’utilisateur connecté. Toute route exige une session, sauf celles d’un contrôleur marqué `@AllowAnonymous()`. En production, définir `NODE_ENV=production`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SMTP_URL` et `MAIL_FROM`.
 
@@ -58,6 +58,19 @@ Les invités sont réunis en groupes, une ou plusieurs personnes invitées ensem
 | `PATCH /guest-groups/:id/answers` | Note des réponses avec `{ answers: [{ guestId, status }] }`                                                                                     |
 | `DELETE /guest-groups/:id`        | Supprime le groupe et ses invités                                                                                                               |
 
+## Tables
+
+Une table a un nom et de 2 à 20 places. Un invité est à une seule table au plus. La table des mariés, unique, leur réserve deux places.
+
+| Route                                | Rôle                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| `GET /tables`                        | Donne les tables avec les ids de leurs invités, celle des mariés en premier |
+| `POST /tables`                       | Crée une table avec `{ name, seatCount, isCoupleTable? }`                   |
+| `PATCH /tables/:id`                  | Change ce qui est cité parmi `name`, `seatCount` et `isCoupleTable`         |
+| `DELETE /tables/:id`                 | Supprime la table, ses invités n'ont plus de place                          |
+| `POST /tables/:id/guests`            | Place des invités avec `{ guestIds }`, ils quittent leur table précédente   |
+| `DELETE /tables/:id/guests/:guestId` | Libère la place d'un invité                                                 |
+
 ## Variables de production
 
 [.env.production.example](.env.production.example) est le modèle du `.env` du serveur :
@@ -72,15 +85,15 @@ Les invités sont réunis en groupes, une ou plusieurs personnes invitées ensem
 
 ## Commandes
 
-| Commande                                      | Rôle                                                                       |
-| --------------------------------------------- | -------------------------------------------------------------------------- |
-| `pnpm lint`, `pnpm typecheck`, `pnpm format`  | Qualité du code                                                            |
-| `pnpm test`                                   | Tests unitaires, sans base ni Docker                                       |
-| `pnpm test:e2e`                               | Tests de bout en bout sur une base dédiée (port 5435)                      |
-| `pnpm migration:generate <Nom>`               | Génère une migration depuis les entités                                    |
-| `pnpm migration:run`, `pnpm migration:revert` | Applique les migrations, ou annule la dernière                             |
-| `pnpm seed`                                   | Ajoute des catégories, des tickets et des invités d’exemple, sans doublons |
-| `pnpm db:down`                                | Arrête Postgres sans effacer les données                                   |
+| Commande                                      | Rôle                                                                                   |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm lint`, `pnpm typecheck`, `pnpm format`  | Qualité du code                                                                        |
+| `pnpm test`                                   | Tests unitaires, sans base ni Docker                                                   |
+| `pnpm test:e2e`                               | Tests de bout en bout sur une base dédiée (port 5435)                                  |
+| `pnpm migration:generate <Nom>`               | Génère une migration depuis les entités                                                |
+| `pnpm migration:run`, `pnpm migration:revert` | Applique les migrations, ou annule la dernière                                         |
+| `pnpm seed`                                   | Ajoute des catégories, des tickets, des invités et des tables d’exemple, sans doublons |
+| `pnpm db:down`                                | Arrête Postgres sans effacer les données                                               |
 
 Une migration déjà commitée ne se modifie jamais : on en ajoute une autre.
 

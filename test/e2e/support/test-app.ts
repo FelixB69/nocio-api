@@ -6,6 +6,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '@/app.module';
 import type { BoardResponse } from '@/contexts/board/ticket/presentation/dtos/board.response';
 import type { GuestGroupResponse } from '@/contexts/guest/presentation/dtos/guest-group.response';
+import type { TableResponse } from '@/contexts/seating/presentation/dtos/table.response';
 import { MAILER } from '@/shared/application/mailer';
 import { configureApp } from '@/main.config';
 import { FakeMailer } from './fake-mailer';
@@ -59,6 +60,10 @@ export class TestApp {
 
   async clearGuests(): Promise<void> {
     await this.app.get(DataSource).query('TRUNCATE guest_groups CASCADE');
+  }
+
+  async clearTables(): Promise<void> {
+    await this.app.get(DataSource).query('TRUNCATE seating_tables CASCADE');
   }
 
   async reset(): Promise<void> {
@@ -124,6 +129,17 @@ export class TestApp {
   async guestGroups(): Promise<GuestGroupResponse[]> {
     const response = await this.http.get('/guest-groups').expect(200);
     return response.body as GuestGroupResponse[];
+  }
+
+  async createTable(name: string, seatCount = 8, isCoupleTable = false): Promise<string> {
+    const body = { name, seatCount, isCoupleTable };
+    const response = await this.http.post('/tables').send(body).expect(201);
+    return (response.body as { id: string }).id;
+  }
+
+  async tables(): Promise<TableResponse[]> {
+    const response = await this.http.get('/tables').expect(200);
+    return response.body as TableResponse[];
   }
 
   async board(): Promise<BoardResponse> {

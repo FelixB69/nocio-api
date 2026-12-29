@@ -9,16 +9,26 @@ import { GuestGroup } from '@/contexts/guest/domain/models/guest-group';
 import { GuestId } from '@/contexts/guest/domain/value-objects/guest-id';
 import { GuestGroupEntity } from '@/contexts/guest/infrastructure/entities/guest-group.entity';
 import { GuestGroupMapper } from '@/contexts/guest/infrastructure/mappers/guest-group.mapper';
+import { SeatingTable } from '@/contexts/seating/domain/models/seating-table';
+import { SeatingTableEntity } from '@/contexts/seating/infrastructure/entities/seating-table.entity';
+import { SeatingTableMapper } from '@/contexts/seating/infrastructure/mappers/seating-table.mapper';
 import { WeddingEntity } from '@/contexts/wedding/infrastructure/entities/wedding.entity';
-import { SEED_CATEGORIES, SEED_GUEST_GROUPS, SEED_TICKETS, SEED_WEDDING } from './seed-data';
+import {
+  SEED_CATEGORIES,
+  SEED_GUEST_GROUPS,
+  SEED_TABLES,
+  SEED_TICKETS,
+  SEED_WEDDING,
+} from './seed-data';
 
 export function seed(dataSource: DataSource) {
   return dataSource.transaction(async (manager) => {
     const categories = manager.getRepository(CategoryEntity);
     const tickets = manager.getRepository(TicketEntity);
     const guestGroups = manager.getRepository(GuestGroupEntity);
+    const tables = manager.getRepository(SeatingTableEntity);
     const now = new Date();
-    const added = { categories: 0, tickets: 0, guestGroups: 0 };
+    const added = { categories: 0, tickets: 0, guestGroups: 0, tables: 0 };
 
     const weddings = manager.getRepository(WeddingEntity);
     const weddingId = SEED_WEDDING.id;
@@ -64,6 +74,21 @@ export function seed(dataSource: DataSource) {
       });
       await guestGroups.save(GuestGroupMapper.toPersistence(group));
       added.guestGroups += 1;
+    }
+
+    const hasCoupleTable = await tables.existsBy({ weddingId, isCoupleTable: true });
+    for (const { isCoupleTable, ...data } of SEED_TABLES) {
+      if (await tables.existsBy({ id: data.id })) continue;
+      const table = SeatingTable.reconstitute({
+        ...data,
+        weddingId,
+        isCoupleTable: isCoupleTable && !hasCoupleTable,
+        guestIds: [],
+        createdAt: now,
+        updatedAt: now,
+      });
+      await tables.save(SeatingTableMapper.toPersistence(table));
+      added.tables += 1;
     }
 
     return { ...added, invitationCode };
