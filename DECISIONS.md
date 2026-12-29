@@ -48,13 +48,26 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 
 ## Utilisateurs et authentification
 
-- **Better Auth, sans couche domaine** : la bibliothèque porte les règles des comptes et des sessions. Le contexte `user` ne contient que sa configuration, ses tables et `GET /users/me`.
+- **Better Auth, sans couche domaine** : la bibliothèque porte les règles des comptes et des sessions. Le contexte `user` ne contient que sa configuration, ses tables, le texte de ses emails et `GET /users/me`. Pas de commande CQRS pour envoyer un email : c'est Better Auth qui en décide.
 - **Tables créées par nos migrations TypeORM**, pas par le CLI de Better Auth : une seule chaîne de migrations. Un test e2e vérifie que le schéma est bien celui que Better Auth attend, y compris après une mise à jour.
 - **Migration obligatoire avant le démarrage** : Better Auth contrôle le schéma. S'il manque une table, toutes les routes répondent 500.
 - **Session exigée par défaut** : une nouvelle route est protégée sans rien écrire. `@AllowAnonymous()` ouvre une route ; aucune ne l'est aujourd'hui, à part celles de Better Auth et la documentation.
 - **Secret** : une valeur locale par défaut évite le `.env`. L'API refuse de démarrer sans `BETTER_AUTH_SECRET` si `NODE_ENV` vaut `production`.
 - **Erreurs de `/api/auth`** : elles ont un `code` et un `message` en anglais. Le front traduira à partir du `code`.
-- **Pas encore fait** : emails (vérification, mot de passe oublié), connexion Google.
+- **Pas encore fait** : connexion Google.
+
+## Emails du compte
+
+- **Aucune session avant la confirmation** : l'API la refuse, le front n'a rien à contrôler.
+- **Le lien de confirmation n'ouvre pas de session** : il faut encore le mot de passe.
+- **Compte créé par un inconnu avec l'adresse d'un autre** : le propriétaire de l'adresse choisit un nouveau mot de passe. L'ancien ne sert plus et toutes les sessions sont fermées.
+- **Durée des liens** : une heure, pour la confirmation comme pour le mot de passe.
+- **Email déjà utilisé** : l'inscription répond comme pour un nouveau compte, pour ne pas révéler qui est inscrit. Le propriétaire de l'adresse reçoit un email qui lui propose de choisir un nouveau mot de passe.
+- **Comptes créés avant cette étape** : ils ne sont pas confirmés d'office. Leur prochaine connexion envoie le lien. Les sessions déjà ouvertes restent valables.
+- **Prénom absent des emails** : il est libre, il permettrait d'envoyer un texte de son choix à un inconnu.
+- **Envoi en arrière-plan** : l'attendre révélerait, par le temps de réponse, quels emails ont un compte. Un échec est écrit dans les logs. Seul le renvoi du lien de confirmation attend et signale l'échec.
+- **Limite d'envoi** : par minute et par adresse IP, 5 inscriptions, 5 connexions, 3 renvois du lien et 3 demandes de mot de passe. En production seulement (réglage de Better Auth).
+- **SMTP plutôt que l'API d'un fournisseur** : en changer ne demande que de modifier `SMTP_URL`. En production, l'API refuse de démarrer sans lui.
 
 ## Mariages
 

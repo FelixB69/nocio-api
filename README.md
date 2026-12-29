@@ -17,14 +17,23 @@ pnpm dev
 
 [Better Auth](https://better-auth.com) gère les comptes (email et mot de passe) et les sessions (cookie `HttpOnly`, 7 jours) sous `/api/auth` :
 
-| Route                          | Corps                       |
-| ------------------------------ | --------------------------- |
-| `POST /api/auth/sign-up/email` | `{ name, email, password }` |
-| `POST /api/auth/sign-in/email` | `{ email, password }`       |
-| `POST /api/auth/sign-out`      |                             |
-| `GET /api/auth/get-session`    |                             |
+| Route                                    | Corps                       |
+| ---------------------------------------- | --------------------------- |
+| `POST /api/auth/sign-up/email`           | `{ name, email, password }` |
+| `POST /api/auth/send-verification-email` | `{ email }`                 |
+| `POST /api/auth/sign-in/email`           | `{ email, password }`       |
+| `POST /api/auth/sign-out`                |                             |
+| `GET /api/auth/get-session`              |                             |
+| `POST /api/auth/request-password-reset`  | `{ email }`                 |
+| `POST /api/auth/reset-password`          | `{ token, newPassword }`    |
 
-Après l’inscription, l’utilisateur n’a pas encore de mariage. Il en crée un, ou rejoint celui de l’autre :
+L’inscription n’ouvre pas de session : elle envoie un lien de confirmation, valable une heure. Tant que l’email n’est pas confirmé, la connexion répond 403 `EMAIL_NOT_VERIFIED` et envoie un nouveau lien.
+
+Choisir un nouveau mot de passe passe aussi par un lien reçu par email, valable une heure. Toutes les sessions du compte sont alors fermées.
+
+Les emails partent par le serveur SMTP de `SMTP_URL`, au nom de `MAIL_FROM`. Sans `SMTP_URL`, en local, ils s’affichent dans la console de l’API : le lien s’y copie.
+
+Une fois connecté, l’utilisateur n’a pas encore de mariage. Il en crée un, ou rejoint celui de l’autre :
 
 | Route                | Rôle                                                                      |
 | -------------------- | ------------------------------------------------------------------------- |
@@ -34,7 +43,7 @@ Après l’inscription, l’utilisateur n’a pas encore de mariage. Il en crée
 
 Le tableau, les tickets et les catégories sont ceux du mariage de l’utilisateur connecté. Pour retrouver les données d’exemple avec son compte, lancer `pnpm seed` puis rejoindre le mariage avec le code affiché.
 
-`GET /users/me` renvoie l’utilisateur connecté. Toute route exige une session, sauf celles d’un contrôleur marqué `@AllowAnonymous()`. En production, définir `NODE_ENV=production`, `BETTER_AUTH_SECRET` et `BETTER_AUTH_URL`.
+`GET /users/me` renvoie l’utilisateur connecté. Toute route exige une session, sauf celles d’un contrôleur marqué `@AllowAnonymous()`. En production, définir `NODE_ENV=production`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SMTP_URL` et `MAIL_FROM`.
 
 ## Commandes
 

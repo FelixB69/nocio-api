@@ -53,7 +53,7 @@ describe('Seed', () => {
 
   it('should give a board to join, given its invitation code', async () => {
     const { invitationCode } = await seed(AppDataSource);
-    const cookies = await app.signUp({
+    const cookies = await app.openSession({
       name: 'Alice',
       email: 'alice@nocio.example',
       password: 'correct-horse',

@@ -13,8 +13,8 @@ afterAll(() => app.stop());
 
 const UNKNOWN_CODE = '00000000-0000-4000-8000-00000000ffff';
 
-const signUp = (name: string) =>
-  app.signUp({ name, email: `${name}@nocio.example`, password: 'correct-horse' });
+const openSession = (name: string) =>
+  app.openSession({ name, email: `${name}@nocio.example`, password: 'correct-horse' });
 
 const createWedding = (cookies: string[]) => app.http.post('/wedding').set('Cookie', cookies);
 
@@ -35,8 +35,8 @@ const countWeddings = () => app.get(DataSource).getRepository(WeddingEntity).cou
 
 describe('Wedding', () => {
   it('should share one board, given a partner who joins with the invitation code', async () => {
-    const alice = await signUp('alice');
-    const bob = await signUp('bob');
+    const alice = await openSession('alice');
+    const bob = await openSession('bob');
     await createWedding(alice).expect(201);
 
     await joinWedding(bob, await invitationCode(alice)).expect(204);
@@ -46,8 +46,8 @@ describe('Wedding', () => {
   });
 
   it('should keep the boards apart, given two weddings', async () => {
-    const alice = await signUp('alice');
-    const eve = await signUp('eve');
+    const alice = await openSession('alice');
+    const eve = await openSession('eve');
     await createWedding(alice).expect(201);
     await createWedding(eve).expect(201);
     const ticket = await app.http.post('/tickets').set('Cookie', alice).send({ title: 'Lieu' });
@@ -60,7 +60,7 @@ describe('Wedding', () => {
   });
 
   it('should show the wedding of the user, given a creation', async () => {
-    const alice = await signUp('alice');
+    const alice = await openSession('alice');
     const before = await app.http.get('/users/me').set('Cookie', alice).expect(200);
 
     const created = await createWedding(alice).expect(201);
@@ -71,7 +71,7 @@ describe('Wedding', () => {
   });
 
   it('should create only one wedding, given several requests at once', async () => {
-    const alice = await signUp('alice');
+    const alice = await openSession('alice');
 
     const responses = await Promise.all(Array.from({ length: 4 }, () => createWedding(alice)));
 
@@ -80,8 +80,8 @@ describe('Wedding', () => {
   });
 
   it('should answer 409 to a join, given a user who already has a wedding', async () => {
-    const alice = await signUp('alice');
-    const eve = await signUp('eve');
+    const alice = await openSession('alice');
+    const eve = await openSession('eve');
     await createWedding(alice).expect(201);
     await createWedding(eve).expect(201);
 
@@ -94,7 +94,7 @@ describe('Wedding', () => {
     ['an unknown code', UNKNOWN_CODE, 404, 'WEDDING.INVITATION_NOT_FOUND'],
     ['a malformed code', '42', 400, 'REQUEST.VALIDATION_FAILED'],
   ])('should refuse a join, given %s', async (_, code, status, error) => {
-    const alice = await signUp('alice');
+    const alice = await openSession('alice');
 
     const response = await joinWedding(alice, code).expect(status);
 
@@ -104,7 +104,7 @@ describe('Wedding', () => {
   it.each(['/wedding', '/board', '/categories'])(
     'should answer 404 to GET %s, given a user without a wedding',
     async (path) => {
-      const alice = await signUp('alice');
+      const alice = await openSession('alice');
 
       const response = await app.http.get(path).set('Cookie', alice).expect(404);
 
@@ -132,8 +132,8 @@ describe('Wedding', () => {
   });
 
   it('should refuse a wedding id sent to Better Auth, given a sign-up or a profile update', async () => {
-    const alice = await signUp('alice');
-    const eve = await signUp('eve');
+    const alice = await openSession('alice');
+    const eve = await openSession('eve');
     const { id } = (await createWedding(alice).expect(201)).body as { id: string };
 
     const refusal = { code: 'FIELD_NOT_ALLOWED', message: 'weddingId is not allowed to be set' };

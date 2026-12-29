@@ -5,15 +5,30 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '@/app.module';
 import type { BoardResponse } from '@/contexts/board/ticket/presentation/dtos/board.response';
+import { MAILER } from '@/shared/application/mailer';
 import { configureApp } from '@/main.config';
+import { FakeMailer } from './fake-mailer';
+
+interface Credentials {
+  readonly name: string;
+  readonly email: string;
+  readonly password: string;
+}
 
 export class TestApp {
   private cookies: string[] = [];
 
-  private constructor(private readonly app: INestApplication<Server>) {}
+  private constructor(
+    private readonly app: INestApplication<Server>,
+    readonly mailer: FakeMailer,
+  ) {}
 
   static async start(): Promise<TestApp> {
-    const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const mailer = new FakeMailer();
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(MAILER)
+      .useValue(mailer)
+      .compile();
     const app = module.createNestApplication<INestApplication<Server>>({
       logger: false,
       bodyParser: false,
@@ -21,7 +36,7 @@ export class TestApp {
     configureApp(app);
     // One listening server, so that concurrent requests really reach the API together.
     await app.listen(0);
-    return new TestApp(app);
+    return new TestApp(app, mailer);
   }
 
   /** Sends the session opened by `openWedding`, if any. */
@@ -31,7 +46,7 @@ export class TestApp {
 
   async openWedding(): Promise<void> {
     await this.reset();
-    this.cookies = await this.signUp({
+    this.cookies = await this.openSession({
       name: 'Alice',
       email: 'alice@nocio.example',
       password: 'correct-horse',
@@ -45,6 +60,7 @@ export class TestApp {
 
   async reset(): Promise<void> {
     this.cookies = [];
+    this.mailer.reset();
     await this.app
       .get(DataSource)
       .query('TRUNCATE tickets, categories, users, verifications, weddings CASCADE');
@@ -58,8 +74,31 @@ export class TestApp {
     return this.app.close();
   }
 
-  async signUp(user: { name: string; email: string; password: string }): Promise<string[]> {
-    const response = await this.http.post('/api/auth/sign-up/email').send(user).expect(200);
+  signUp(user: Credentials) {
+    return this.http.post('/api/auth/sign-up/email').send(user);
+  }
+
+  signIn({ email, password }: Omit<Credentials, 'name'>) {
+    return this.http.post('/api/auth/sign-in/email').send({ email, password });
+  }
+
+  requestPasswordReset(email: string) {
+    return this.http.post('/api/auth/request-password-reset').send({ email });
+  }
+
+  resetPassword(token: string, newPassword: string) {
+    return this.http.post('/api/auth/reset-password').send({ token, newPassword });
+  }
+
+  openLink(link: string) {
+    const { pathname, search } = new URL(link);
+    return this.http.get(pathname + search);
+  }
+
+  async openSession(user: Credentials): Promise<string[]> {
+    await this.signUp(user).expect(200);
+    await this.openLink(this.mailer.lastLinkTo(user.email)).expect(302);
+    const response = await this.signIn(user).expect(200);
     return response.get('Set-Cookie')!;
   }
 
