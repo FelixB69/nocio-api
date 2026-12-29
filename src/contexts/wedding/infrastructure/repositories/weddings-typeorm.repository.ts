@@ -26,6 +26,15 @@ export class WeddingsTypeormRepository implements WeddingsRepository {
     return entity && Wedding.reconstitute(entity);
   }
 
+  async findMemberNames(id: WeddingId): Promise<string[]> {
+    const members = await this.users.find({
+      select: { id: true, name: true },
+      where: { weddingId: id.value },
+      order: { createdAt: 'ASC', id: 'ASC' },
+    });
+    return members.map(({ name }) => name);
+  }
+
   async save(wedding: Wedding): Promise<void> {
     await this.weddings.save(wedding.toSnapshot());
   }

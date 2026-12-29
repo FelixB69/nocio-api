@@ -34,6 +34,11 @@ async function invitationCode(cookies: string[]): Promise<string> {
   return (response.body as { invitationCode: string }).invitationCode;
 }
 
+async function memberNames(cookies: string[]): Promise<string[]> {
+  const response = await app.http.get('/wedding').set('Cookie', cookies).expect(200);
+  return (response.body as { memberNames: string[] }).memberNames;
+}
+
 async function todoTitles(cookies: string[]): Promise<string[]> {
   const response = await app.http.get('/board').set('Cookie', cookies).expect(200);
   return (response.body as BoardResponse).columns[0]!.tickets.map(({ title }) => title);
@@ -96,6 +101,36 @@ describe('Wedding', () => {
     const response = await joinWedding(eve, await invitationCode(alice)).expect(409);
 
     expect(response.body).toMatchObject({ code: 'WEDDING.ALREADY_JOINED' });
+  });
+
+  it('should name its creator only, given a partner who has not joined yet', async () => {
+    const alice = await openSession('alice');
+    await openSession('bob');
+
+    await createWedding(alice).expect(201);
+
+    expect(await memberNames(alice)).toEqual(['alice']);
+  });
+
+  it('should name both partners in the same order, given a partner whose account is older', async () => {
+    const bob = await openSession('bob');
+    const alice = await openSession('alice');
+    await createWedding(alice).expect(201);
+
+    await joinWedding(bob, await invitationCode(alice)).expect(204);
+
+    expect(await memberNames(alice)).toEqual(['bob', 'alice']);
+    expect(await memberNames(bob)).toEqual(['bob', 'alice']);
+  });
+
+  it('should keep the names apart, given two weddings', async () => {
+    const alice = await openSession('alice');
+    const eve = await openSession('eve');
+    await createWedding(alice).expect(201);
+    await createWedding(eve).expect(201);
+
+    expect(await memberNames(alice)).toEqual(['alice']);
+    expect(await memberNames(eve)).toEqual(['eve']);
   });
 
   it('should have no date, given a wedding just created', async () => {

@@ -9,6 +9,8 @@ export interface WeddingsRepository {
 
   findByInvitationCode(code: InvitationCode): Promise<Wedding | null>;
 
+  findMemberNames(id: WeddingId): Promise<string[]>;
+
   save(wedding: Wedding): Promise<void>;
 
   addMember(wedding: Wedding, userId: string): Promise<void>;

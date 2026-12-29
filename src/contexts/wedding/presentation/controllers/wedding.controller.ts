@@ -37,10 +37,10 @@ export class WeddingController {
   @ApiOkResponse({ type: WeddingResponse })
   @ApiNotFoundResponse({ type: ErrorResponse, description: 'The user has no wedding yet' })
   async get(@CurrentWeddingId() weddingId: string): Promise<WeddingResponse> {
-    const { id, invitationCode, date } = await this.queryBus.execute(
+    const { id, invitationCode, date, memberNames } = await this.queryBus.execute(
       new GetWeddingQuery(weddingId),
     );
-    return { id, invitationCode, date };
+    return { id, invitationCode, date, memberNames };
   }
 
   @Post()

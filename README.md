@@ -35,12 +35,12 @@ Les emails partent par le serveur SMTP de `SMTP_URL`, au nom de `MAIL_FROM`. San
 
 Une fois connecté, l’utilisateur n’a pas encore de mariage. Il en crée un, ou rejoint celui de l’autre :
 
-| Route                | Rôle                                                                            |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `POST /wedding`      | Crée un mariage et y rattache l’utilisateur                                     |
-| `GET /wedding`       | Donne `{ id, invitationCode, date }` ; le code se partage avec l’autre personne |
-| `PATCH /wedding`     | Change la date avec `{ date: "2027-06-19" }`, ou l’efface avec `null`           |
-| `POST /wedding/join` | Rejoint un mariage avec `{ invitationCode }`                                    |
+| Route                | Rôle                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `POST /wedding`      | Crée un mariage et y rattache l’utilisateur                                                  |
+| `GET /wedding`       | Donne `{ id, invitationCode, date, memberNames }` ; le code se partage avec l’autre personne |
+| `PATCH /wedding`     | Change la date avec `{ date: "2027-06-19" }`, ou l’efface avec `null`                        |
+| `POST /wedding/join` | Rejoint un mariage avec `{ invitationCode }`                                                 |
 
 Le tableau, les tickets, les catégories et les invités sont ceux du mariage de l’utilisateur connecté. Pour retrouver les données d’exemple avec son compte, lancer `pnpm seed` puis rejoindre le mariage avec le code affiché.
 
