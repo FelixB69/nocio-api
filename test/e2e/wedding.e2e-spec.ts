@@ -21,6 +21,14 @@ const createWedding = (cookies: string[]) => app.http.post('/wedding').set('Cook
 const joinWedding = (cookies: string[], invitationCode: string) =>
   app.http.post('/wedding/join').set('Cookie', cookies).send({ invitationCode });
 
+const updateWedding = (cookies: string[], body: object) =>
+  app.http.patch('/wedding').set('Cookie', cookies).send(body);
+
+async function weddingDate(cookies: string[]): Promise<string | null> {
+  const response = await app.http.get('/wedding').set('Cookie', cookies).expect(200);
+  return (response.body as { date: string | null }).date;
+}
+
 async function invitationCode(cookies: string[]): Promise<string> {
   const response = await app.http.get('/wedding').set('Cookie', cookies).expect(200);
   return (response.body as { invitationCode: string }).invitationCode;
@@ -90,6 +98,69 @@ describe('Wedding', () => {
     expect(response.body).toMatchObject({ code: 'WEDDING.ALREADY_JOINED' });
   });
 
+  it('should have no date, given a wedding just created', async () => {
+    const alice = await openSession('alice');
+
+    await createWedding(alice).expect(201);
+
+    expect(await weddingDate(alice)).toBeNull();
+  });
+
+  it('should show the date to both partners, given an update', async () => {
+    const alice = await openSession('alice');
+    const bob = await openSession('bob');
+    await createWedding(alice).expect(201);
+    await joinWedding(bob, await invitationCode(alice)).expect(204);
+
+    await updateWedding(alice, { date: '2027-06-19' }).expect(204);
+
+    expect(await weddingDate(bob)).toBe('2027-06-19');
+  });
+
+  it('should erase the date only, given null', async () => {
+    const alice = await openSession('alice');
+    await createWedding(alice).expect(201);
+    const code = await invitationCode(alice);
+    await updateWedding(alice, { date: '2027-06-19' }).expect(204);
+
+    await updateWedding(alice, { date: null }).expect(204);
+
+    expect(await weddingDate(alice)).toBeNull();
+    expect(await invitationCode(alice)).toBe(code);
+  });
+
+  it('should leave the other weddings alone, given an update', async () => {
+    const alice = await openSession('alice');
+    const eve = await openSession('eve');
+    await createWedding(alice).expect(201);
+    await createWedding(eve).expect(201);
+
+    await updateWedding(alice, { date: '2027-06-19' }).expect(204);
+
+    expect(await weddingDate(eve)).toBeNull();
+  });
+
+  it.each([
+    ['a day that does not exist', { date: '2027-06-31' }, 'WEDDING.INVALID_DATE'],
+    ['a number', { date: 20270619 }, 'REQUEST.VALIDATION_FAILED'],
+    ['another field', { invitationCode: UNKNOWN_CODE }, 'REQUEST.VALIDATION_FAILED'],
+  ])('should refuse an update, given %s', async (_, body, error) => {
+    const alice = await openSession('alice');
+    await createWedding(alice).expect(201);
+
+    const response = await updateWedding(alice, body).expect(400);
+
+    expect(response.body).toMatchObject({ code: error });
+  });
+
+  it('should answer 404 to an update, given a user without a wedding', async () => {
+    const alice = await openSession('alice');
+
+    const response = await updateWedding(alice, { date: '2027-06-19' }).expect(404);
+
+    expect(response.body).toMatchObject({ code: 'WEDDING.NOT_FOUND' });
+  });
+
   it.each([
     ['an unknown code', UNKNOWN_CODE, 404, 'WEDDING.INVITATION_NOT_FOUND'],
     ['a malformed code', '42', 400, 'REQUEST.VALIDATION_FAILED'],
@@ -115,6 +186,7 @@ describe('Wedding', () => {
   it.each([
     ['get', '/wedding'],
     ['post', '/wedding'],
+    ['patch', '/wedding'],
     ['post', '/wedding/join'],
     ['get', '/board'],
     ['post', '/tickets'],

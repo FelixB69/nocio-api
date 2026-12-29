@@ -9,6 +9,9 @@ export class WeddingEntity {
   @Column({ type: 'uuid' })
   invitationCode!: string;
 
+  @Column({ type: 'date', nullable: true })
+  date!: string | null;
+
   @Column({ type: 'timestamptz' })
   createdAt!: Date;
 }

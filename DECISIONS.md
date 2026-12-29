@@ -79,3 +79,4 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **Sans mariage** : le tableau répond 404 `WEDDING.NOT_FOUND`.
 - **Le mariage vient toujours de la session** (`CurrentWeddingId`), jamais de la requête.
 - **Tickets et catégories liés à `weddings`** par une clé étrangère. La migration crée d'abord le mariage des données qui existaient avant cette table.
+- **Date du mariage** : un jour sans heure ni fuseau (`date` en base, `2027-06-19` dans l'API), facultatif. L'API vérifie qu'il existe, mais accepte un jour passé : « aujourd'hui » dépend du fuseau de l'utilisateur, c'est le front qui le contrôle.

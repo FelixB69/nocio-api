@@ -1,4 +1,8 @@
-import { ConflictError, NotFoundError } from '@/shared/domain/errors/domain.error';
+import {
+  ConflictError,
+  InvalidInputError,
+  NotFoundError,
+} from '@/shared/domain/errors/domain.error';
 
 export class WeddingNotFoundError extends NotFoundError {
   readonly code = 'WEDDING.NOT_FOUND';
@@ -13,6 +17,14 @@ export class InvitationNotFoundError extends NotFoundError {
 
   constructor() {
     super("Cette invitation n'existe pas.");
+  }
+}
+
+export class InvalidWeddingDateError extends InvalidInputError {
+  readonly code = 'WEDDING.INVALID_DATE';
+
+  constructor() {
+    super("Cette date n'existe pas.");
   }
 }
 
