@@ -11,6 +11,8 @@ describe('parseConfig', () => {
       authUrl: 'http://localhost:3001',
       authSecret: 'nocio-local-secret-never-use-it-in-production',
       databaseUrl: 'postgres://nocio:nocio@localhost:5434/nocio',
+      smtpUrl: null,
+      mailFrom: 'Nocio <noreply@nocio.localhost>',
     });
   });
 
@@ -26,9 +28,19 @@ describe('parseConfig', () => {
     expect(config.authUrl).toBe('http://localhost:4000');
   });
 
-  it('should require a secret, given a production environment', () => {
-    expect(() => parseConfig({ NODE_ENV: 'production' })).toThrow('BETTER_AUTH_SECRET');
-  });
+  it.each(['BETTER_AUTH_SECRET', 'SMTP_URL', 'MAIL_FROM'])(
+    'should require %s, given a production environment',
+    (key) => {
+      const env = {
+        NODE_ENV: 'production',
+        BETTER_AUTH_SECRET: 'a-production-secret-of-32-characters',
+        SMTP_URL: 'smtps://user:password@smtp.example:465',
+        MAIL_FROM: 'Nocio <noreply@nocio.example>',
+      };
+
+      expect(() => parseConfig({ ...env, [key]: '' })).toThrow(`${key} is required in production`);
+    },
+  );
 
   it.each([
     ['PORT', 'abc'],
@@ -37,6 +49,8 @@ describe('parseConfig', () => {
     ['BETTER_AUTH_URL', 'localhost'],
     ['BETTER_AUTH_SECRET', 'too-short'],
     ['DATABASE_URL', 'mysql://localhost'],
+    ['SMTP_URL', 'smtp.example:465'],
+    ['MAIL_FROM', 'Nocio'],
   ])('should reject the configuration, given %s=%s', (key, value) => {
     expect(() => parseConfig({ [key]: value })).toThrow(key);
   });

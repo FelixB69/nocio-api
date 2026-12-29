@@ -25,6 +25,8 @@ services:
       ['node', 'node_modules/typeorm/cli.js', '-d', 'dist/database/data-source.js', 'migration:run']
     environment:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      SMTP_URL: ${SMTP_URL:?}
+      MAIL_FROM: ${MAIL_FROM:?}
       DATABASE_URL: postgres://nocio:${DB_PASSWORD:?}@db:5432/nocio
     depends_on:
       db:
@@ -38,6 +40,8 @@ services:
       WEB_ORIGIN: ${WEB_ORIGIN:?}
       BETTER_AUTH_URL: https://${API_DOMAIN:?}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      SMTP_URL: ${SMTP_URL:?}
+      MAIL_FROM: ${MAIL_FROM:?}
       DATABASE_URL: postgres://nocio:${DB_PASSWORD:?}@db:5432/nocio
     depends_on:
       migrate:
