@@ -9,7 +9,7 @@ export class ValidationFailedException extends BadRequestException {
     super();
     this.body = {
       code: 'REQUEST.VALIDATION_FAILED',
-      message: 'La requête est invalide.',
+      message: 'Validation failed',
       details: Object.fromEntries(
         errors.map(({ property, constraints }) => [property, Object.values(constraints ?? {})]),
       ),

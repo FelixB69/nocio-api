@@ -20,7 +20,6 @@ export function createAuth(
     database: new Pool({ connectionString: databaseUrl }),
     advanced: {
       database: { generateId: () => crypto.randomUUID() },
-      // Waiting for the mail server would tell, by the response time, which emails have an account.
       backgroundTasks: { handler: (task) => void task },
     },
     rateLimit: { customRules: { '/sign-up/email': MAIL_LIMIT, '/sign-in/email': MAIL_LIMIT } },
@@ -39,7 +38,6 @@ export function createAuth(
     emailVerification: {
       sendOnSignIn: true,
       expiresIn: LINK_LIFETIME_SECONDS,
-      // No session from the link alone: only the person who chose the password gets in.
       autoSignInAfterVerification: false,
       sendVerificationEmail: ({ user, url }) =>
         mailer.send(
@@ -50,7 +48,6 @@ export function createAuth(
       modelName: 'users',
       fields: { emailVerified: 'email_verified', ...timestamps },
       additionalFields: {
-        // `input: false`: otherwise anyone could sign up into someone else's wedding.
         weddingId: { type: 'string', required: false, input: false, fieldName: 'wedding_id' },
       },
     },

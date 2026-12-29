@@ -10,7 +10,7 @@ export class CategoryNotFoundError extends NotFoundError {
   readonly code = 'CATEGORY.NOT_FOUND';
 
   constructor() {
-    super("Cette catégorie n'existe pas.");
+    super('Category not found');
   }
 }
 
@@ -18,7 +18,7 @@ export class CategoryNameRequiredError extends InvalidInputError {
   readonly code = 'CATEGORY.NAME_REQUIRED';
 
   constructor() {
-    super('Le nom de la catégorie est obligatoire.');
+    super('Category name is required');
   }
 }
 
@@ -26,7 +26,7 @@ export class CategoryNameTooLongError extends InvalidInputError {
   readonly code = 'CATEGORY.NAME_TOO_LONG';
 
   constructor() {
-    super(`Le nom de la catégorie ne peut pas dépasser ${CATEGORY_NAME_MAX_LENGTH} caractères.`, {
+    super(`Category name must be at most ${CATEGORY_NAME_MAX_LENGTH} characters`, {
       maxLength: CATEGORY_NAME_MAX_LENGTH,
     });
   }
@@ -36,7 +36,7 @@ export class InvalidCategoryColorError extends InvalidInputError {
   readonly code = 'CATEGORY.INVALID_COLOR';
 
   constructor() {
-    super("Cette couleur n'existe pas dans la palette.", {
+    super('Category color is not in the palette', {
       allowed: Object.values(CategoryColor),
     });
   }
@@ -46,6 +46,6 @@ export class CategoryNameAlreadyUsedError extends ConflictError {
   readonly code = 'CATEGORY.NAME_ALREADY_USED';
 
   constructor(name: string) {
-    super(`Une catégorie « ${name} » existe déjà.`, { name });
+    super(`Category "${name}" already exists`, { name });
   }
 }

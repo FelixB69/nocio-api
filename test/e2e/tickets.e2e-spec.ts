@@ -115,7 +115,7 @@ describe('Errors', () => {
 
     expect(response.body).toEqual({
       code: 'REQUEST.MALFORMED',
-      message: 'La requête est mal formée.',
+      message: 'Malformed request',
     });
   });
 
@@ -148,7 +148,7 @@ describe('Errors', () => {
 
     for (const { status, body } of responses) {
       expect(status).toBe(404);
-      expect(body).toEqual({ code: 'TICKET.NOT_FOUND', message: "Ce ticket n'existe pas." });
+      expect(body).toEqual({ code: 'TICKET.NOT_FOUND', message: 'Ticket not found' });
     }
   });
 

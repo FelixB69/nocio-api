@@ -5,7 +5,7 @@ export class TicketNotFoundError extends NotFoundError {
   readonly code = 'TICKET.NOT_FOUND';
 
   constructor() {
-    super("Ce ticket n'existe pas.");
+    super('Ticket not found');
   }
 }
 
@@ -13,7 +13,7 @@ export class TicketTitleRequiredError extends InvalidInputError {
   readonly code = 'TICKET.TITLE_REQUIRED';
 
   constructor() {
-    super('Le titre est obligatoire.');
+    super('Ticket title is required');
   }
 }
 
@@ -21,7 +21,7 @@ export class TicketTitleTooLongError extends InvalidInputError {
   readonly code = 'TICKET.TITLE_TOO_LONG';
 
   constructor() {
-    super(`Le titre ne peut pas dépasser ${TICKET_TITLE_MAX_LENGTH} caractères.`, {
+    super(`Ticket title must be at most ${TICKET_TITLE_MAX_LENGTH} characters`, {
       maxLength: TICKET_TITLE_MAX_LENGTH,
     });
   }
@@ -31,6 +31,6 @@ export class InvalidTicketPositionError extends InvalidInputError {
   readonly code = 'TICKET.INVALID_POSITION';
 
   constructor() {
-    super('La position doit être un entier positif ou nul.');
+    super('Position must be a non-negative integer');
   }
 }

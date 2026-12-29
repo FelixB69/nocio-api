@@ -12,7 +12,6 @@ import { UsersController } from './presentation/controllers/users.controller';
       inject: [APP_CONFIG, MAILER],
       useFactory: (config: AppConfig, mailer: Mailer) => ({
         auth: createAuth(config, mailer),
-        // `configureApp` sets CORS for the whole API.
         disableTrustedOriginsCors: true,
       }),
     }),

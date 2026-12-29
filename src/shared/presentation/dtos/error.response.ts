@@ -4,7 +4,7 @@ export class ErrorResponse {
   @ApiProperty({ type: String, example: 'TICKET.NOT_FOUND' })
   readonly code!: string;
 
-  @ApiProperty({ type: String, example: "Ce ticket n'existe pas." })
+  @ApiProperty({ type: String, example: 'Ticket not found' })
   readonly message!: string;
 
   @ApiPropertyOptional({ type: 'object', additionalProperties: true })

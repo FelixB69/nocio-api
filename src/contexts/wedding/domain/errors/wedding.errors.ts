@@ -8,7 +8,7 @@ export class WeddingNotFoundError extends NotFoundError {
   readonly code = 'WEDDING.NOT_FOUND';
 
   constructor() {
-    super("Vous n'avez pas encore de mariage.");
+    super('User has no wedding yet');
   }
 }
 
@@ -16,7 +16,7 @@ export class InvitationNotFoundError extends NotFoundError {
   readonly code = 'WEDDING.INVITATION_NOT_FOUND';
 
   constructor() {
-    super("Cette invitation n'existe pas.");
+    super('Invitation not found');
   }
 }
 
@@ -24,7 +24,7 @@ export class InvalidWeddingDateError extends InvalidInputError {
   readonly code = 'WEDDING.INVALID_DATE';
 
   constructor() {
-    super("Cette date n'existe pas.");
+    super('Wedding date does not exist');
   }
 }
 
@@ -32,6 +32,6 @@ export class WeddingAlreadyJoinedError extends ConflictError {
   readonly code = 'WEDDING.ALREADY_JOINED';
 
   constructor() {
-    super('Vous avez déjà un mariage.');
+    super('User already has a wedding');
   }
 }

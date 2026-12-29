@@ -4,7 +4,6 @@ export class LinkBoardToWeddings1797880599202 implements MigrationInterface {
   name = 'LinkBoardToWeddings1797880599202';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // Boards older than the weddings table: the foreign keys need their wedding to exist.
     await queryRunner.query(
       `INSERT INTO "weddings" ("id", "invitation_code", "created_at") SELECT "wedding_id", gen_random_uuid(), now() FROM (SELECT "wedding_id" FROM "tickets" UNION SELECT "wedding_id" FROM "categories") AS "boards" ON CONFLICT ("id") DO NOTHING`,
     );

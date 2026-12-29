@@ -115,7 +115,6 @@ export class Ticket extends AggregateRoot<TicketId> {
     );
   }
 
-  /** Only makes room for another ticket: no event and no new `updatedAt`, on purpose. */
   shiftTo(position: number): void {
     this.props.position = position;
   }

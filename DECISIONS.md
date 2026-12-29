@@ -16,7 +16,7 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 
 ## Phase 2 : domaine
 
-- **Erreurs levées, pas de `Result`** : chaque erreur étend une famille (`InvalidInputError`, `NotFoundError`, `ConflictError`) que le filtre global traduit en 400, 404 ou 409. Leurs messages sont en français, pour être affichés tels quels.
+- **Erreurs levées, pas de `Result`** : chaque erreur étend une famille (`InvalidInputError`, `NotFoundError`, `ConflictError`) que le filtre global traduit en 400, 404 ou 409. Leurs messages sont en anglais, pour les développeurs : le front affiche sa propre traduction à partir du `code`.
 - **`position` d'un déplacement** : c'est l'index dans la colonne d'arrivée une fois le ticket retiré de sa place actuelle. Une valeur trop grande place le ticket en bas ; une valeur négative ou non entière est refusée.
 - **Tickets décalés** : ils n'émettent pas d'event et leur `updatedAt` ne change pas, seul le ticket déplacé est modifié.
 - **Description vide** : elle est enregistrée comme `null`.
@@ -53,7 +53,7 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **Migration obligatoire avant le démarrage** : Better Auth contrôle le schéma. S'il manque une table, toutes les routes répondent 500.
 - **Session exigée par défaut** : une nouvelle route est protégée sans rien écrire. `@AllowAnonymous()` ouvre une route ; aucune ne l'est aujourd'hui, à part celles de Better Auth et la documentation.
 - **Secret** : une valeur locale par défaut évite le `.env`. L'API refuse de démarrer sans `BETTER_AUTH_SECRET` si `NODE_ENV` vaut `production`.
-- **Erreurs de `/api/auth`** : elles ont un `code` et un `message` en anglais. Le front traduira à partir du `code`.
+- **Erreurs de `/api/auth`** : elles ont aussi un `code` et un `message` en anglais.
 - **Pas encore fait** : connexion Google.
 
 ## Emails du compte
@@ -80,3 +80,14 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 - **Le mariage vient toujours de la session** (`CurrentWeddingId`), jamais de la requête.
 - **Tickets et catégories liés à `weddings`** par une clé étrangère. La migration crée d'abord le mariage des données qui existaient avant cette table.
 - **Date du mariage** : un jour sans heure ni fuseau (`date` en base, `2027-06-19` dans l'API), facultatif. L'API vérifie qu'il existe, mais accepte un jour passé : « aujourd'hui » dépend du fuseau de l'utilisateur, c'est le front qui le contrôle.
+
+## Pièges
+
+Le code ne contient aucun commentaire : ce qui surprend est expliqué ici.
+
+- **Corps des requêtes** : Better Auth lit le corps brut. L'analyse de Nest est donc désactivée dans `main.ts`, le module de Better Auth s'en charge pour les autres routes.
+- **CORS** : réglé une seule fois dans `configureApp`, d'où `disableTrustedOriginsCors`.
+- **`database.module.ts`** : Nest rappelle la fabrique quand une connexion échoue, et enregistrer deux fois la même source dans `typeorm-transactional` lève une erreur.
+- **`migration-generate.sh`** : TypeORM importe ses types comme des valeurs, ce que Node refuse. Le script corrige l'import.
+- **Erreurs d'analyse du corps** : celles d'Express ne sont pas des `HttpException`, mais elles ont un `status`.
+- **Tests e2e** : une seule base partagée, donc un fichier à la fois.

@@ -1,7 +1,6 @@
 import { ValueObject } from '@/shared/domain/value-object';
 import { InvalidWeddingDateError } from '../errors/wedding.errors';
 
-/** A calendar day (`2027-06-19`), without a time zone. */
 export class WeddingDate extends ValueObject<string> {
   static create(raw: string): WeddingDate {
     if (!isCalendarDay(raw)) throw new InvalidWeddingDateError();

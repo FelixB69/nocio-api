@@ -46,6 +46,18 @@ Le tableau, les tickets et les catégories sont ceux du mariage de l’utilisate
 
 `GET /users/me` renvoie l’utilisateur connecté. Toute route exige une session, sauf celles d’un contrôleur marqué `@AllowAnonymous()`. En production, définir `NODE_ENV=production`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SMTP_URL` et `MAIL_FROM`.
 
+## Variables de production
+
+[.env.production.example](.env.production.example) est le modèle du `.env` du serveur :
+
+| Variable             | Valeur                                                                                             |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `DB_PASSWORD`        | `openssl rand -hex 24`                                                                             |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`, 32 caractères minimum                                                   |
+| `SMTP_URL`           | `smtps://user:password@host:465`, utilisateur et mot de passe encodés (`@` devient `%40`)          |
+| `MAIL_FROM`          | `Nocio <noreply@nocio.felixberger.fr>`, sur un domaine qui autorise ce serveur d'envoi (SPF, DKIM) |
+| `BACKUP_REMOTE`      | Facultatif : destination rclone des sauvegardes, par exemple `nocio-backup:`                       |
+
 ## Commandes
 
 | Commande                                      | Rôle                                                                   |

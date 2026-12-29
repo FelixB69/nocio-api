@@ -6,7 +6,6 @@ interface Move {
   readonly ticket: Ticket;
   readonly tickets: readonly Ticket[];
   readonly status: TicketStatus;
-  /** Index in the target column once the ticket has left its current place. */
   readonly position: number;
   readonly now: Date;
 }

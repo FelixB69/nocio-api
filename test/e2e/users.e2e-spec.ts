@@ -82,7 +82,7 @@ describe('Authentication', () => {
 
     expect(response.body).toEqual({
       code: 'AUTH.UNAUTHENTICATED',
-      message: 'Vous devez être connecté.',
+      message: 'Authentication required',
     });
   });
 });

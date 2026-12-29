@@ -36,7 +36,7 @@ describe('Categories', () => {
 
     expect(response.body).toEqual({
       code: 'CATEGORY.NAME_ALREADY_USED',
-      message: 'Une catégorie « DÉCORATION » existe déjà.',
+      message: 'Category "DÉCORATION" already exists',
       details: { name: 'DÉCORATION' },
     });
   });

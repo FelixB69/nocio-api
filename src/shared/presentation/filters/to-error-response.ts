@@ -15,23 +15,23 @@ interface HttpError {
 
 const INTERNAL_ERROR: HttpError = {
   status: HttpStatus.INTERNAL_SERVER_ERROR,
-  body: { code: 'INTERNAL_ERROR', message: 'Une erreur interne est survenue.' },
+  body: { code: 'INTERNAL_ERROR', message: 'Internal server error' },
 };
 
 const GENERIC_BODIES: Partial<Record<number, ErrorResponse>> = {
   [HttpStatus.UNAUTHORIZED]: {
     code: 'AUTH.UNAUTHENTICATED',
-    message: 'Vous devez être connecté.',
+    message: 'Authentication required',
   },
-  [HttpStatus.NOT_FOUND]: { code: 'ROUTE.NOT_FOUND', message: "Cette route n'existe pas." },
+  [HttpStatus.NOT_FOUND]: { code: 'ROUTE.NOT_FOUND', message: 'Route not found' },
   [HttpStatus.PAYLOAD_TOO_LARGE]: {
     code: 'REQUEST.TOO_LARGE',
-    message: 'La requête est trop volumineuse.',
+    message: 'Request body is too large',
   },
 };
 const MALFORMED: ErrorResponse = {
   code: 'REQUEST.MALFORMED',
-  message: 'La requête est mal formée.',
+  message: 'Malformed request',
 };
 
 export function toErrorResponse(exception: unknown): HttpError {
@@ -58,7 +58,6 @@ function domainStatus(error: DomainError): number {
   return HttpStatus.INTERNAL_SERVER_ERROR;
 }
 
-/** The errors of the Express body parser are not `HttpException`s but do have a `status`. */
 function clientErrorStatus(exception: unknown): number | undefined {
   if (!(exception instanceof Error)) return undefined;
   const status =

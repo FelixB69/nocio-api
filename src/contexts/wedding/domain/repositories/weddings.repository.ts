@@ -11,6 +11,5 @@ export interface WeddingsRepository {
 
   save(wedding: Wedding): Promise<void>;
 
-  /** Fails with `WeddingAlreadyJoinedError` when the user already has a wedding. */
   addMember(wedding: Wedding, userId: string): Promise<void>;
 }

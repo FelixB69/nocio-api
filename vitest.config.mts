@@ -18,7 +18,6 @@ export default defineConfig({
           include: ['test/e2e/**/*.e2e-spec.ts'],
           globalSetup: ['test/e2e/support/global-setup.ts'],
           setupFiles: ['test/e2e/support/test-env.ts'],
-          // One shared database: the files must not run at the same time.
           fileParallelism: false,
         },
       },

@@ -7,7 +7,6 @@ interface Content {
   readonly outro: string;
 }
 
-// The name typed at sign-up is never used: anyone could send their own words to a stranger.
 export function confirmationMail(to: string, url: string): Mail {
   return createMail(to, {
     subject: 'Confirmez votre email',

@@ -5,10 +5,6 @@ import { CategoryColor } from '../../domain/types/category-color';
 
 export const CATEGORY_NAME_UNIQUE_INDEX = 'uq_categories_wedding_id_lower_name';
 
-/**
- * The index is on lower(name), written by hand in the first migration: `synchronize: false` keeps
- * `migration:generate` from dropping it.
- */
 @Entity('categories')
 @Index(CATEGORY_NAME_UNIQUE_INDEX, { synchronize: false })
 export class CategoryEntity {

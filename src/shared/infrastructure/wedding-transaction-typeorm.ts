@@ -10,7 +10,6 @@ export class WeddingTransactionTypeorm implements WeddingTransaction {
 
   run<T>(weddingId: string, work: () => Promise<T>): Promise<T> {
     return runInTransaction(async () => {
-      // Locking the tickets is not enough: an empty column has no row to lock.
       await this.dataSource.manager.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
         weddingId,
       ]);

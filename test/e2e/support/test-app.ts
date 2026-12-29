@@ -34,12 +34,10 @@ export class TestApp {
       bodyParser: false,
     });
     configureApp(app);
-    // One listening server, so that concurrent requests really reach the API together.
     await app.listen(0);
     return new TestApp(app, mailer);
   }
 
-  /** Sends the session opened by `openWedding`, if any. */
   get http() {
     return request.agent(this.app.getHttpServer()).set('Cookie', this.cookies);
   }
