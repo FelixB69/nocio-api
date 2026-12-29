@@ -23,10 +23,11 @@ export class GuestGroupsReadTypeormRepository implements GuestGroupsReadReposito
     });
 
     return groups
-      .map(({ id, guests }) => ({
+      .map(({ id, name, guests }) => ({
         id,
+        name,
         guests: guests.map(({ id, name, status }) => ({ id, name, status })),
       }))
-      .sort((a, b) => compare(a.guests[0]!.name, b.guests[0]!.name));
+      .sort((a, b) => compare(a.name, b.name));
   }
 }

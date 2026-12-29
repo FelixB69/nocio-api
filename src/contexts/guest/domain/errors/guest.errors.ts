@@ -1,11 +1,33 @@
 import { InvalidInputError, NotFoundError } from '@/shared/domain/errors/domain.error';
-import { GUEST_GROUP_MAX_SIZE, GUEST_NAME_MAX_LENGTH } from '../constants/guest.constants';
+import {
+  GUEST_GROUP_MAX_SIZE,
+  GUEST_GROUP_NAME_MAX_LENGTH,
+  GUEST_NAME_MAX_LENGTH,
+} from '../constants/guest.constants';
 
 export class GuestGroupNotFoundError extends NotFoundError {
   readonly code = 'GUEST_GROUP.NOT_FOUND';
 
   constructor() {
     super('Guest group not found');
+  }
+}
+
+export class GuestGroupNameRequiredError extends InvalidInputError {
+  readonly code = 'GUEST_GROUP.NAME_REQUIRED';
+
+  constructor() {
+    super('Guest group name is required');
+  }
+}
+
+export class GuestGroupNameTooLongError extends InvalidInputError {
+  readonly code = 'GUEST_GROUP.NAME_TOO_LONG';
+
+  constructor() {
+    super(`Guest group name must be at most ${GUEST_GROUP_NAME_MAX_LENGTH} characters`, {
+      maxLength: GUEST_GROUP_NAME_MAX_LENGTH,
+    });
   }
 }
 

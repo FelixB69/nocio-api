@@ -11,12 +11,14 @@ import { GuestGroupUpdated } from '../events/guest-group-updated.event';
 import { GuestsAnswered } from '../events/guests-answered.event';
 import type { GuestStatus } from '../types/guest-status';
 import { GuestGroupId } from '../value-objects/guest-group-id';
+import { GuestGroupName } from '../value-objects/guest-group-name';
 import { GuestId } from '../value-objects/guest-id';
 import { Guest, type GuestSnapshot } from './guest';
 
 export interface GuestGroupSnapshot {
   readonly id: string;
   readonly weddingId: string;
+  readonly name: string;
   readonly guests: readonly GuestSnapshot[];
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -27,6 +29,7 @@ export interface NewGuest {
 }
 
 export interface GuestGroupChanges {
+  readonly name?: string;
   readonly guests?: readonly (NewGuest & { readonly id?: string })[];
   readonly removedGuestIds?: readonly string[];
 }
@@ -37,6 +40,7 @@ export interface GuestAnswer {
 }
 
 interface GuestGroupProps {
+  name: GuestGroupName;
   guests: readonly Guest[];
   readonly createdAt: Date;
   updatedAt: Date;
@@ -52,10 +56,11 @@ export class GuestGroup extends AggregateRoot<GuestGroupId> {
   }
 
   static create(
-    { weddingId, guests }: { weddingId: string; guests: readonly NewGuest[] },
+    { weddingId, name, guests }: { weddingId: string; name: string; guests: readonly NewGuest[] },
     now: Date,
   ): GuestGroup {
     const group = new GuestGroup(GuestGroupId.generate(), weddingId, {
+      name: GuestGroupName.create(name),
       guests: withValidSize(guests.map(({ name }) => Guest.create(name))),
       createdAt: now,
       updatedAt: now,
@@ -66,16 +71,18 @@ export class GuestGroup extends AggregateRoot<GuestGroupId> {
 
   static reconstitute(snapshot: GuestGroupSnapshot): GuestGroup {
     return new GuestGroup(GuestGroupId.from(snapshot.id), snapshot.weddingId, {
+      name: GuestGroupName.create(snapshot.name),
       guests: snapshot.guests.map((guest) => Guest.reconstitute(guest)),
       createdAt: snapshot.createdAt,
       updatedAt: snapshot.updatedAt,
     });
   }
 
-  update({ guests = [], removedGuestIds = [] }: GuestGroupChanges, now: Date): void {
+  update({ name, guests = [], removedGuestIds = [] }: GuestGroupChanges, now: Date): void {
+    const groupName = name === undefined ? this.props.name : GuestGroupName.create(name);
     const removed = removedGuestIds.map((id) => GuestId.from(id));
     const kept = this.props.guests.filter((guest) => !removed.some((id) => id.equals(guest.id)));
-    const updated = guests.reduce<readonly Guest[]>(
+    const updatedGuests = guests.reduce<readonly Guest[]>(
       (current, { id, name }) =>
         id === undefined
           ? [...current, Guest.create(name)]
@@ -83,7 +90,10 @@ export class GuestGroup extends AggregateRoot<GuestGroupId> {
       kept,
     );
 
-    if (this.replaceGuests(withValidSize(updated), now)) {
+    const validGuests = withValidSize(updatedGuests);
+    const isNameReplaced = this.replaceName(groupName, now);
+    const areGuestsReplaced = this.replaceGuests(validGuests, now);
+    if (isNameReplaced || areGuestsReplaced) {
       this.addDomainEvent(new GuestGroupUpdated(this.id.value, this.weddingId, now));
     }
   }
@@ -105,14 +115,23 @@ export class GuestGroup extends AggregateRoot<GuestGroupId> {
   }
 
   toSnapshot(): GuestGroupSnapshot {
-    const { guests, createdAt, updatedAt } = this.props;
+    const { name, guests, createdAt, updatedAt } = this.props;
     return {
       id: this.id.value,
       weddingId: this.weddingId,
+      name: name.value,
       guests: guests.map((guest) => guest.toSnapshot()),
       createdAt,
       updatedAt,
     };
+  }
+
+  private replaceName(name: GuestGroupName, now: Date): boolean {
+    if (name.equals(this.props.name)) return false;
+
+    this.props.name = name;
+    this.props.updatedAt = now;
+    return true;
   }
 
   private replaceGuests(guests: readonly Guest[], now: Date): boolean {

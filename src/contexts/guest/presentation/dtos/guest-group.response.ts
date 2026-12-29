@@ -20,6 +20,9 @@ export class GuestGroupResponse implements GuestGroupReadModel {
   @ApiProperty({ type: String, format: 'uuid' })
   readonly id!: string;
 
+  @ApiProperty({ type: String, example: 'Famille Martin' })
+  readonly name!: string;
+
   @ApiProperty({ type: GuestResponse, isArray: true, description: 'Never empty' })
   readonly guests!: GuestResponse[];
 }

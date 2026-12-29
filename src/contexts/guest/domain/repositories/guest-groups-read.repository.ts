@@ -10,6 +10,7 @@ export interface GuestReadModel {
 
 export interface GuestGroupReadModel {
   readonly id: string;
+  readonly name: string;
   readonly guests: GuestReadModel[];
 }
 

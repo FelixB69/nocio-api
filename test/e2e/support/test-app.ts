@@ -115,9 +115,9 @@ export class TestApp {
     return (response.body as { id: string }).id;
   }
 
-  async createGuestGroup(...names: string[]): Promise<string> {
+  async createGuestGroup(name: string, ...names: string[]): Promise<string> {
     const guests = names.map((name) => ({ name }));
-    const response = await this.http.post('/guest-groups').send({ guests }).expect(201);
+    const response = await this.http.post('/guest-groups').send({ name, guests }).expect(201);
     return (response.body as { id: string }).id;
   }
 

@@ -96,12 +96,14 @@ export const SEED_TICKETS: SeedTicket[] = [
 
 interface SeedGuestGroup {
   readonly id: string;
+  readonly name: string;
   readonly guests: { readonly name: string; readonly status: GuestStatus }[];
 }
 
 export const SEED_GUEST_GROUPS: SeedGuestGroup[] = [
   {
     id: '00000000-0000-4000-8000-000000000201',
+    name: 'Les grands-parents',
     guests: [
       { name: 'Mamie Jo', status: ATTENDING },
       { name: 'Papi Henri', status: ATTENDING },
@@ -109,10 +111,12 @@ export const SEED_GUEST_GROUPS: SeedGuestGroup[] = [
   },
   {
     id: '00000000-0000-4000-8000-000000000202',
+    name: 'Tonton Michel',
     guests: [{ name: 'Tonton Michel', status: ATTENDING }],
   },
   {
     id: '00000000-0000-4000-8000-000000000203',
+    name: 'Les voisins',
     guests: [
       { name: 'Samir', status: PENDING },
       { name: 'Chloé', status: PENDING },
@@ -120,6 +124,7 @@ export const SEED_GUEST_GROUPS: SeedGuestGroup[] = [
   },
   {
     id: '00000000-0000-4000-8000-000000000204',
+    name: 'Les cousins',
     guests: [
       { name: 'Inès', status: ATTENDING },
       { name: 'Paul', status: DECLINED },
@@ -128,10 +133,12 @@ export const SEED_GUEST_GROUPS: SeedGuestGroup[] = [
   },
   {
     id: '00000000-0000-4000-8000-000000000205',
+    name: 'Cousine Margaux',
     guests: [{ name: 'Cousine Margaux', status: PENDING }],
   },
   {
     id: '00000000-0000-4000-8000-000000000206',
+    name: 'Lucien',
     guests: [{ name: 'Lucien', status: DECLINED }],
   },
 ];

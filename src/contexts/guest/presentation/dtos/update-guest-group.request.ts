@@ -1,7 +1,8 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsArray, IsUUID, ValidateNested } from 'class-validator';
+import { IsArray, IsString, IsUUID, ValidateNested } from 'class-validator';
 import { IsUndefinable } from '@/shared/presentation/decorators/is-undefinable';
+import { GUEST_GROUP_NAME_MAX_LENGTH } from '../../domain/constants/guest.constants';
 import { NewGuestRequest } from './create-guest-group.request';
 
 export class ChangedGuestRequest extends NewGuestRequest {
@@ -16,6 +17,11 @@ export class ChangedGuestRequest extends NewGuestRequest {
 }
 
 export class UpdateGuestGroupRequest {
+  @ApiPropertyOptional({ type: String, minLength: 1, maxLength: GUEST_GROUP_NAME_MAX_LENGTH })
+  @IsUndefinable()
+  @IsString()
+  readonly name?: string;
+
   @ApiPropertyOptional({
     type: ChangedGuestRequest,
     isArray: true,

@@ -1,6 +1,7 @@
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { GuestEntity } from '@/contexts/guest/infrastructure/entities/guest.entity';
+import type { GuestGroupResponse } from '@/contexts/guest/presentation/dtos/guest-group.response';
 import { TestApp } from './support/test-app';
 
 let app: TestApp;
@@ -19,21 +20,33 @@ const guestNames = async () =>
 const countGuests = () => app.get(DataSource).getRepository(GuestEntity).count();
 
 describe('Guest groups', () => {
-  it('should list the groups by the name of their first guest, given several ones', async () => {
-    await app.createGuestGroup('Zoé', 'Adam');
-    await app.createGuestGroup('Élise');
-    await app.createGuestGroup('Fanny');
-    await app.createGuestGroup('eddy');
+  it('should list the groups by name, given several ones', async () => {
+    await app.createGuestGroup('Zumba', 'Adam');
+    await app.createGuestGroup('Équipe de foot', 'Zoé');
+    await app.createGuestGroup('Famille Martin', 'Bruno');
+    await app.createGuestGroup('escalade', 'Chloé');
 
-    expect(await guestNames()).toEqual([['eddy'], ['Élise'], ['Fanny'], ['Zoé', 'Adam']]);
+    const names = (await app.guestGroups()).map(({ name }) => name);
+
+    expect(names).toEqual(['Équipe de foot', 'escalade', 'Famille Martin', 'Zumba']);
+  });
+
+  it('should rename the group and keep its guests, given a group name only', async () => {
+    const id = await app.createGuestGroup('Les cousins', 'Samir', 'Chloé');
+    const [{ guests }] = (await app.guestGroups()) as [GuestGroupResponse];
+
+    await app.http.patch(`/guest-groups/${id}`).send({ name: ' Les voisins ' }).expect(204);
+
+    expect(await app.guestGroups()).toEqual([{ id, name: 'Les voisins', guests }]);
   });
 
   it('should wait for every answer, given a new group', async () => {
-    const id = await app.createGuestGroup(' Samir ', 'Chloé');
+    const id = await app.createGuestGroup(' Les cousins ', ' Samir ', 'Chloé');
 
     expect(await app.guestGroups()).toEqual([
       {
         id,
+        name: 'Les cousins',
         guests: [
           { id: expect.any(String) as string, name: 'Samir', status: 'PENDING' },
           { id: expect.any(String) as string, name: 'Chloé', status: 'PENDING' },
@@ -43,7 +56,7 @@ describe('Guest groups', () => {
   });
 
   it('should rename, add and remove guests, given the three changes at once', async () => {
-    const id = await app.createGuestGroup('Samir', 'Chloé', 'Inès');
+    const id = await app.createGuestGroup('Les cousins', 'Samir', 'Chloé', 'Inès');
     const [samir, chloe] = (await app.guestGroups())[0]!.guests;
 
     await app.http
@@ -59,7 +72,7 @@ describe('Guest groups', () => {
   });
 
   it('should keep both guests, given two additions at the same time', async () => {
-    const id = await app.createGuestGroup('Samir');
+    const id = await app.createGuestGroup('Les cousins', 'Samir');
 
     const add = (name: string) =>
       app.http.patch(`/guest-groups/${id}`).send({ guests: [{ name }] });
@@ -71,7 +84,7 @@ describe('Guest groups', () => {
   });
 
   it('should keep the answer, given a new name', async () => {
-    const id = await app.createGuestGroup('Samir');
+    const id = await app.createGuestGroup('Les cousins', 'Samir');
     const guestId = (await app.guestGroups())[0]!.guests[0]!.id;
     const answers = [{ guestId, status: 'ATTENDING' }];
     await app.http.patch(`/guest-groups/${id}/answers`).send({ answers }).expect(204);
@@ -87,8 +100,8 @@ describe('Guest groups', () => {
   });
 
   it('should delete the guests with their group, given a deletion', async () => {
-    const id = await app.createGuestGroup('Samir', 'Chloé');
-    await app.createGuestGroup('Mamie Jo');
+    const id = await app.createGuestGroup('Les cousins', 'Samir', 'Chloé');
+    await app.createGuestGroup('Mamie Jo', 'Mamie Jo');
 
     await app.http.delete(`/guest-groups/${id}`).expect(204);
 
@@ -99,7 +112,7 @@ describe('Guest groups', () => {
 
 describe('Guest answers', () => {
   it('should let each guest answer differently, given two answers', async () => {
-    const id = await app.createGuestGroup('Samir', 'Chloé', 'Inès');
+    const id = await app.createGuestGroup('Les cousins', 'Samir', 'Chloé', 'Inès');
     const [samir, chloe] = (await app.guestGroups())[0]!.guests;
 
     await app.http
@@ -117,8 +130,8 @@ describe('Guest answers', () => {
   });
 
   it('should record no answer at all, given a guest of another group', async () => {
-    const id = await app.createGuestGroup('Samir');
-    await app.createGuestGroup('Zoé');
+    const id = await app.createGuestGroup('Les cousins', 'Samir');
+    await app.createGuestGroup('Zoé', 'Zoé');
     const [samir, zoe] = (await app.guestGroups()).map(({ guests }) => guests[0]!);
 
     const response = await app.http
@@ -139,14 +152,16 @@ describe('Guest answers', () => {
 
 describe('Guest errors', () => {
   it.each([
-    ['no guest', { guests: [] }, 'GUEST_GROUP.EMPTY'],
-    ['a blank name', { guests: [{ name: ' ' }] }, 'GUEST.NAME_REQUIRED'],
-    ['a missing list', {}, 'REQUEST.VALIDATION_FAILED'],
-    ['a list of names', { guests: ['Samir'] }, 'REQUEST.VALIDATION_FAILED'],
-    ['a null guest', { guests: [null] }, 'REQUEST.VALIDATION_FAILED'],
+    ['no group name', { guests: [{ name: 'Samir' }] }, 'REQUEST.VALIDATION_FAILED'],
+    ['a blank group name', { name: ' ', guests: [{ name: 'Samir' }] }, 'GUEST_GROUP.NAME_REQUIRED'],
+    ['no guest', { name: 'Les cousins', guests: [] }, 'GUEST_GROUP.EMPTY'],
+    ['a blank guest name', { name: 'Les cousins', guests: [{ name: ' ' }] }, 'GUEST.NAME_REQUIRED'],
+    ['a missing list', { name: 'Les cousins' }, 'REQUEST.VALIDATION_FAILED'],
+    ['a list of names', { name: 'Les cousins', guests: ['Samir'] }, 'REQUEST.VALIDATION_FAILED'],
+    ['a null guest', { name: 'Les cousins', guests: [null] }, 'REQUEST.VALIDATION_FAILED'],
     [
       'an answer',
-      { guests: [{ name: 'Samir', status: 'ATTENDING' }] },
+      { name: 'Les cousins', guests: [{ name: 'Samir', status: 'ATTENDING' }] },
       'REQUEST.VALIDATION_FAILED',
     ],
   ])('should refuse the creation with 400, given %s', async (_, body, code) => {
@@ -159,7 +174,7 @@ describe('Guest errors', () => {
   it('should name the invalid field, given a list of guests', async () => {
     const response = await app.http
       .post('/guest-groups')
-      .send({ guests: [{ name: 'Samir' }, { name: 3 }] })
+      .send({ name: 'Les cousins', guests: [{ name: 'Samir' }, { name: 3 }] })
       .expect(400);
 
     expect(response.body).toMatchObject({
@@ -167,8 +182,20 @@ describe('Guest errors', () => {
     });
   });
 
+  it.each([
+    ['a blank name', { name: ' ' }, 'GUEST_GROUP.NAME_REQUIRED'],
+    ['a null name', { name: null }, 'REQUEST.VALIDATION_FAILED'],
+  ])('should refuse to rename the group with 400, given %s', async (_, body, code) => {
+    const id = await app.createGuestGroup('Les cousins', 'Samir');
+
+    const response = await app.http.patch(`/guest-groups/${id}`).send(body).expect(400);
+
+    expect(response.body).toMatchObject({ code });
+    expect((await app.guestGroups())[0]!.name).toBe('Les cousins');
+  });
+
   it('should refuse the removal of every guest with 400, given their ids', async () => {
-    const id = await app.createGuestGroup('Samir');
+    const id = await app.createGuestGroup('Les cousins', 'Samir');
     const guestId = (await app.guestGroups())[0]!.guests[0]!.id;
 
     const response = await app.http
@@ -184,7 +211,7 @@ describe('Guest errors', () => {
     ['an unknown status', { answers: [{ guestId: UNKNOWN_ID, status: 'MAYBE' }] }],
     ['no answer', { answers: [] }],
   ])('should refuse the answers with 400, given %s', async (_, body) => {
-    const id = await app.createGuestGroup('Samir');
+    const id = await app.createGuestGroup('Les cousins', 'Samir');
 
     const response = await app.http.patch(`/guest-groups/${id}/answers`).send(body).expect(400);
 
@@ -206,7 +233,7 @@ describe('Guest access', () => {
   });
 
   it('should hide the group, given a user of another wedding', async () => {
-    const id = await app.createGuestGroup('Samir');
+    const id = await app.createGuestGroup('Les cousins', 'Samir');
     const guestId = (await app.guestGroups())[0]!.guests[0]!.id;
     const eve = await app.openSession({
       name: 'Eve',
@@ -230,7 +257,11 @@ describe('Guest access', () => {
 
     expect(list.body).toEqual([]);
     expect(await app.guestGroups()).toEqual([
-      { id, guests: [{ id: guestId, name: 'Samir', status: 'PENDING' }] },
+      {
+        id,
+        name: 'Les cousins',
+        guests: [{ id: guestId, name: 'Samir', status: 'PENDING' }],
+      },
     ]);
   });
 });

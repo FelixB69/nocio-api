@@ -50,13 +50,13 @@ Le tableau, les tickets, les catégories et les invités sont ceux du mariage de
 
 Les invités sont réunis en groupes, une ou plusieurs personnes invitées ensemble. Chacune a sa réponse : `PENDING`, `ATTENDING` ou `DECLINED`.
 
-| Route                             | Rôle                                                                                          |
-| --------------------------------- | --------------------------------------------------------------------------------------------- |
-| `GET /guest-groups`               | Donne tous les groupes avec leurs invités                                                     |
-| `POST /guest-groups`              | Crée un groupe avec `{ guests: [{ name }] }`                                                  |
-| `PATCH /guest-groups/:id`         | Renomme ou ajoute avec `{ guests: [{ id?, name }] }`, retire avec `{ removedGuestIds: [id] }` |
-| `PATCH /guest-groups/:id/answers` | Note des réponses avec `{ answers: [{ guestId, status }] }`                                   |
-| `DELETE /guest-groups/:id`        | Supprime le groupe et ses invités                                                             |
+| Route                             | Rôle                                                                                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /guest-groups`               | Donne tous les groupes avec leurs invités                                                                                                       |
+| `POST /guest-groups`              | Crée un groupe avec `{ name, guests: [{ name }] }`                                                                                              |
+| `PATCH /guest-groups/:id`         | Renomme le groupe avec `{ name }`, renomme ou ajoute des invités avec `{ guests: [{ id?, name }] }`, en retire avec `{ removedGuestIds: [id] }` |
+| `PATCH /guest-groups/:id/answers` | Note des réponses avec `{ answers: [{ guestId, status }] }`                                                                                     |
+| `DELETE /guest-groups/:id`        | Supprime le groupe et ses invités                                                                                                               |
 
 ## Variables de production
 

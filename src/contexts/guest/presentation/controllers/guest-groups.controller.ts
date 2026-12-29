@@ -45,7 +45,7 @@ export class GuestGroupsController {
 
   @Get()
   @ApiOperation({
-    summary: 'List the guest groups by the name of their first guest',
+    summary: 'List the guest groups by name',
     operationId: 'listGuestGroups',
   })
   @ApiOkResponse({ type: GuestGroupResponse, isArray: true })
@@ -62,16 +62,16 @@ export class GuestGroupsController {
   @ApiBadRequestResponse({ type: ErrorResponse })
   async create(
     @CurrentWeddingId() weddingId: string,
-    @Body() { guests }: CreateGuestGroupRequest,
+    @Body() { name, guests }: CreateGuestGroupRequest,
   ): Promise<CreatedResponse> {
-    const id = await this.commandBus.execute(new CreateGuestGroupCommand(weddingId, guests));
+    const id = await this.commandBus.execute(new CreateGuestGroupCommand(weddingId, name, guests));
     return { id };
   }
 
   @Patch(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: 'Rename, add or remove guests of a group',
+    summary: 'Rename a group, or rename, add or remove its guests',
     operationId: 'updateGuestGroup',
   })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })

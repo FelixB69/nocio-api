@@ -86,14 +86,16 @@ Choix faits quand le cahier des charges laissait la question ouverte.
 
 - **`GuestGroup`, pas `Invitation`** : le code d'invitation sert déjà à rejoindre un mariage.
 - **Le groupe est l'agrégat** : il réunit les personnes invitées ensemble, de 1 à 20. Chacune a sa réponse, car l'une peut venir sans l'autre, et aura sa place dans le plan de table.
-- **Un seul champ `name`**, 80 caractères maximum : « Mamie Jo » ou « Cousine Margaux » n'entrent pas dans prénom et nom. Deux invités peuvent porter le même.
+- **Nom du groupe obligatoire**, 80 caractères maximum, même pour une personne seule. Deux groupes peuvent porter le même.
+- **Groupes créés avant ce nom** : la migration leur donne les prénoms de leurs invités, « Samir et Chloé », ou celui du premier si la liste dépasse 80 caractères.
+- **Un seul champ `name` par invité**, 80 caractères maximum : « Mamie Jo » ou « Cousine Margaux » n'entrent pas dans prénom et nom. Deux invités peuvent porter le même.
 - **Les mariés ne sont pas des invités** : ils ne comptent pas dans la liste.
-- **`PATCH /guest-groups/:id` ne touche qu'aux invités cités** : avec `id` il renomme, sans `id` il ajoute, `removedGuestIds` retire. Une liste complète effacerait l'invité que l'autre personne vient d'ajouter.
+- **`PATCH /guest-groups/:id` ne touche qu'à ce qui est cité** : sans `name`, le groupe garde son nom. Pour les invités, avec `id` il renomme, sans `id` il ajoute, `removedGuestIds` retire. Une liste complète effacerait l'invité que l'autre personne vient d'ajouter.
 - **Retirer un invité déjà retiré** : ce n'est pas une erreur. Renommer un invité inconnu, ou noter sa réponse, répond 404 et ne change rien d'autre.
 - **Dernier invité** : le retirer répond 400 `GUEST_GROUP.EMPTY`, il faut supprimer le groupe.
 - **Réponses à part**, dans `PATCH /guest-groups/:id/answers` : corriger un nom n'écrase pas une réponse notée entre-temps. La future page de réponse des invités pourra utiliser la même commande.
 - **Pas de décompte dans l'API** : la liste est toujours complète, le front compte.
-- **Tri par nom du premier invité**, selon les règles du français, dans l'API et non en SQL : il ne dépend pas de la configuration de la base.
+- **Tri par nom de groupe**, selon les règles du français, dans l'API et non en SQL : il ne dépend pas de la configuration de la base.
 - **Erreurs dans une liste** : `details` donne le chemin du champ, par exemple `guests.1.name`.
 
 ## Pièges

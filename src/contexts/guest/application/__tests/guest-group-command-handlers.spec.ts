@@ -26,14 +26,14 @@ const OTHER_WEDDING_ID = '00000000-0000-4000-8000-000000000002';
 const UNKNOWN_ID = '00000000-0000-4000-8000-00000000ffff';
 const { PENDING, ATTENDING } = GuestStatus;
 
-const aGroup = (...names: string[]) =>
+const aGroup = (name: string, ...names: string[]) =>
   GuestGroup.create(
-    { weddingId: WEDDING_ID, guests: names.map((name) => ({ name })) },
+    { weddingId: WEDDING_ID, name, guests: names.map((name) => ({ name })) },
     new Date('2027-01-01T10:00:00Z'),
   );
 
-const couple = aGroup('Samir', 'Chloé');
-const granny = aGroup('Mamie Jo');
+const couple = aGroup('Les voisins', 'Samir', 'Chloé');
+const granny = aGroup('Mamie Jo', 'Mamie Jo');
 const coupleId = couple.id.value;
 const samirId = couple.toSnapshot().guests[0]!.id;
 
@@ -57,9 +57,10 @@ describe('CreateGuestGroupHandler', () => {
     const handler = new CreateGuestGroupHandler(repository, transaction, events);
 
     const id = await handler.execute(
-      new CreateGuestGroupCommand(WEDDING_ID, [{ name: 'Inès' }, { name: 'Paul' }]),
+      new CreateGuestGroupCommand(WEDDING_ID, 'Les cousins', [{ name: 'Inès' }, { name: 'Paul' }]),
     );
 
+    expect(repository.rows.get(id)?.name).toBe('Les cousins');
     expect(guestsOf(id)).toEqual([
       { name: 'Inès', status: PENDING },
       { name: 'Paul', status: PENDING },
@@ -73,6 +74,7 @@ describe('UpdateGuestGroupHandler', () => {
   const execute = (weddingId: string, id: string) =>
     new UpdateGuestGroupHandler(repository, transaction, events).execute(
       new UpdateGuestGroupCommand(weddingId, id, {
+        name: 'La coloc',
         guests: [{ name: 'Inès' }],
         removedGuestIds: [samirId],
       }),
@@ -81,6 +83,7 @@ describe('UpdateGuestGroupHandler', () => {
   it('should store the changes, given an existing group', async () => {
     await execute(WEDDING_ID, coupleId);
 
+    expect(repository.rows.get(coupleId)?.name).toBe('La coloc');
     expect(guestsOf(coupleId)).toEqual([
       { name: 'Chloé', status: PENDING },
       { name: 'Inès', status: PENDING },

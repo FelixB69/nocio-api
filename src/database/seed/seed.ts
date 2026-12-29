@@ -52,11 +52,12 @@ export function seed(dataSource: DataSource) {
       added.tickets += 1;
     }
 
-    for (const { id, guests } of SEED_GUEST_GROUPS) {
+    for (const { id, name, guests } of SEED_GUEST_GROUPS) {
       if (await guestGroups.existsBy({ id })) continue;
       const group = GuestGroup.reconstitute({
         id,
         weddingId,
+        name,
         guests: guests.map((guest) => ({ ...guest, id: GuestId.generate().value })),
         createdAt: now,
         updatedAt: now,

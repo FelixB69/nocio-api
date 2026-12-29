@@ -23,8 +23,8 @@ export class CreateGuestGroupHandler implements ICommandHandler<CreateGuestGroup
     @Inject(DOMAIN_EVENT_PUBLISHER) private readonly events: DomainEventPublisher,
   ) {}
 
-  async execute({ weddingId, guests }: CreateGuestGroupCommand): Promise<string> {
-    const group = GuestGroup.create({ weddingId, guests }, new Date());
+  async execute({ weddingId, name, guests }: CreateGuestGroupCommand): Promise<string> {
+    const group = GuestGroup.create({ weddingId, name, guests }, new Date());
     await this.transaction.run(weddingId, () => this.groups.save(group));
 
     this.events.publishAll(group.pullDomainEvents());
