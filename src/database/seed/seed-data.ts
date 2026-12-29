@@ -1,7 +1,9 @@
 import { CategoryColor } from '@/contexts/board/category/domain/types/category-color';
 import { TicketStatus } from '@/contexts/board/ticket/domain/types/ticket-status';
+import { GuestStatus } from '@/contexts/guest/domain/types/guest-status';
 
 const { TODO, IN_PROGRESS, DONE } = TicketStatus;
+const { PENDING, ATTENDING, DECLINED } = GuestStatus;
 
 export const SEED_WEDDING = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -89,5 +91,47 @@ export const SEED_TICKETS: SeedTicket[] = [
     description: null,
     status: DONE,
     category: 'Musique',
+  },
+];
+
+interface SeedGuestGroup {
+  readonly id: string;
+  readonly guests: { readonly name: string; readonly status: GuestStatus }[];
+}
+
+export const SEED_GUEST_GROUPS: SeedGuestGroup[] = [
+  {
+    id: '00000000-0000-4000-8000-000000000201',
+    guests: [
+      { name: 'Mamie Jo', status: ATTENDING },
+      { name: 'Papi Henri', status: ATTENDING },
+    ],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000202',
+    guests: [{ name: 'Tonton Michel', status: ATTENDING }],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000203',
+    guests: [
+      { name: 'Samir', status: PENDING },
+      { name: 'Chloé', status: PENDING },
+    ],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000204',
+    guests: [
+      { name: 'Inès', status: ATTENDING },
+      { name: 'Paul', status: DECLINED },
+      { name: 'Agathe', status: ATTENDING },
+    ],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000205',
+    guests: [{ name: 'Cousine Margaux', status: PENDING }],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000206',
+    guests: [{ name: 'Lucien', status: DECLINED }],
   },
 ];

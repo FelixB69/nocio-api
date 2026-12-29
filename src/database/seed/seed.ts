@@ -5,15 +5,20 @@ import { CategoryMapper } from '@/contexts/board/category/infrastructure/mappers
 import { Ticket } from '@/contexts/board/ticket/domain/models/ticket';
 import { TicketEntity } from '@/contexts/board/ticket/infrastructure/entities/ticket.entity';
 import { TicketMapper } from '@/contexts/board/ticket/infrastructure/mappers/ticket.mapper';
+import { GuestGroup } from '@/contexts/guest/domain/models/guest-group';
+import { GuestId } from '@/contexts/guest/domain/value-objects/guest-id';
+import { GuestGroupEntity } from '@/contexts/guest/infrastructure/entities/guest-group.entity';
+import { GuestGroupMapper } from '@/contexts/guest/infrastructure/mappers/guest-group.mapper';
 import { WeddingEntity } from '@/contexts/wedding/infrastructure/entities/wedding.entity';
-import { SEED_CATEGORIES, SEED_WEDDING, SEED_TICKETS } from './seed-data';
+import { SEED_CATEGORIES, SEED_GUEST_GROUPS, SEED_TICKETS, SEED_WEDDING } from './seed-data';
 
 export function seed(dataSource: DataSource) {
   return dataSource.transaction(async (manager) => {
     const categories = manager.getRepository(CategoryEntity);
     const tickets = manager.getRepository(TicketEntity);
+    const guestGroups = manager.getRepository(GuestGroupEntity);
     const now = new Date();
-    const added = { categories: 0, tickets: 0 };
+    const added = { categories: 0, tickets: 0, guestGroups: 0 };
 
     const weddings = manager.getRepository(WeddingEntity);
     const weddingId = SEED_WEDDING.id;
@@ -44,6 +49,19 @@ export function seed(dataSource: DataSource) {
       });
       await tickets.insert(TicketMapper.toPersistence(ticket));
       added.tickets += 1;
+    }
+
+    for (const { id, guests } of SEED_GUEST_GROUPS) {
+      if (await guestGroups.existsBy({ id })) continue;
+      const group = GuestGroup.reconstitute({
+        id,
+        weddingId,
+        guests: guests.map((guest) => ({ ...guest, id: GuestId.generate().value })),
+        createdAt: now,
+        updatedAt: now,
+      });
+      await guestGroups.save(GuestGroupMapper.toPersistence(group));
+      added.guestGroups += 1;
     }
 
     return { ...added, invitationCode };

@@ -5,6 +5,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '@/app.module';
 import type { BoardResponse } from '@/contexts/board/ticket/presentation/dtos/board.response';
+import type { GuestGroupResponse } from '@/contexts/guest/presentation/dtos/guest-group.response';
 import { MAILER } from '@/shared/application/mailer';
 import { configureApp } from '@/main.config';
 import { FakeMailer } from './fake-mailer';
@@ -54,6 +55,10 @@ export class TestApp {
 
   async clearBoard(): Promise<void> {
     await this.app.get(DataSource).query('TRUNCATE tickets, categories');
+  }
+
+  async clearGuests(): Promise<void> {
+    await this.app.get(DataSource).query('TRUNCATE guest_groups CASCADE');
   }
 
   async reset(): Promise<void> {
@@ -108,6 +113,17 @@ export class TestApp {
   async createCategory(name: string, color = 'GREEN'): Promise<string> {
     const response = await this.http.post('/categories').send({ name, color }).expect(201);
     return (response.body as { id: string }).id;
+  }
+
+  async createGuestGroup(...names: string[]): Promise<string> {
+    const guests = names.map((name) => ({ name }));
+    const response = await this.http.post('/guest-groups').send({ guests }).expect(201);
+    return (response.body as { id: string }).id;
+  }
+
+  async guestGroups(): Promise<GuestGroupResponse[]> {
+    const response = await this.http.get('/guest-groups').expect(200);
+    return response.body as GuestGroupResponse[];
   }
 
   async board(): Promise<BoardResponse> {
