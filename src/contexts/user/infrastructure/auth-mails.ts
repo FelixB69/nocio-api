@@ -45,12 +45,12 @@ function createMail(to: string, { subject, intro, action, outro }: Content): Mai
     text: `Bonjour,\n\n${intro}\n\n${action.label} :\n${action.url}\n\n${outro}\n\nNocio\n`,
     html: `<!doctype html>
 <html lang="fr">
-  <body style="margin:0;padding:32px 16px;font-family:Inter,Arial,sans-serif;font-size:16px;line-height:24px;color:#0f172a">
-    <div style="max-width:480px;margin:0 auto">
+  <body style="margin:0;padding:32px 16px;background:#f6f8f3;font-family:Gabarito,'Trebuchet MS',sans-serif;font-size:17px;line-height:24px;color:#17402f">
+    <div style="max-width:480px;margin:0 auto;padding:16px 24px;border-radius:28px;background:#ffffff">
       <p>Bonjour,</p>
       <p>${intro}</p>
-      <p style="margin:32px 0"><a href="${action.url.replaceAll('&', '&amp;')}" style="display:inline-block;padding:12px 16px;border-radius:10px;background:#325379;color:#ffffff;font-weight:600;text-decoration:none">${action.label}</a></p>
-      <p style="font-size:14px;line-height:20px;color:#64748b">${outro}</p>
+      <p style="margin:32px 0"><a href="${action.url.replaceAll('&', '&amp;')}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#17402f;color:#ffffff;font-weight:600;text-decoration:none">${action.label}</a></p>
+      <p style="font-size:15px;line-height:20px;color:#46604f">${outro}</p>
     </div>
   </body>
 </html>
