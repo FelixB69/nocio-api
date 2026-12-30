@@ -110,6 +110,8 @@ Le code ne contient aucun commentaire : ce qui surprend est expliqué ici.
 - **`migration-generate.sh`** : TypeORM importe ses types comme des valeurs, ce que Node refuse. Le script corrige l'import.
 - **Erreurs d'analyse du corps** : celles d'Express ne sont pas des `HttpException`, mais elles ont un `status`.
 - **Tests e2e** : une seule base partagée, donc un fichier à la fois.
+- **`Relation<BudgetItemEntity>`** : `BudgetItemEntity` et `QuoteEntity` s'importent l'une l'autre. Sans ce type, charger la première avant la seconde lève « Cannot access before initialization ».
+- **Contrainte d'exclusion sur `quotes`** : elle garantit un seul devis retenu par dépense. Un index unique partiel ne peut pas être différé et refuserait l'échange de deux devis, selon l'ordre des `UPDATE`. Une clé étrangère de la dépense vers son devis créerait un cycle que TypeORM refuse à l'enregistrement.
 
 ## Tables
 
@@ -123,3 +125,14 @@ Le code ne contient aucun commentaire : ce qui surprend est expliqué ici.
 - **Qui peut être placé** : ceux qui viennent et ceux qui n'ont pas encore répondu. Placer quelqu'un qui ne vient pas répond 409 `TABLE.GUEST_DECLINED`.
 - **Un invité qui décline perd sa place**, et ne la retrouve pas s'il change d'avis : elle a pu être donnée. Cela se fait dans la transaction de la réponse (`SeatReleaser`) et non par un event, qui n'est pas attendu : le front lirait un plan périmé juste après.
 - **`GET /tables` ne donne que les ids des invités** : le front a déjà la liste, avec les noms et les réponses.
+
+## Budget
+
+- **Montants en centimes entiers**, toutes taxes comprises, un million d'euros maximum. L'unité est dans le nom (`estimateInCents`) pour ne pas la confondre avec des euros.
+- **Budget maximum sur le mariage**, comme la date : c'est un réglage du couple, facultatif. Il n'empêche rien, l'API accepte de le dépasser.
+- **La dépense (`BudgetItem`) est l'agrégat** : elle porte ses devis et celui qui est retenu. Supprimer le devis retenu fait revenir à l'estimation.
+- **Le premier devis d'une dépense est retenu tout seul** : un vrai prix vaut mieux qu'une estimation, et le total réagit tout de suite. Les suivants ne changent rien, le couple choisit.
+- **Dépenses séparées des catégories du tableau** : « Administratif » n'a pas de coût, et supprimer une catégorie ne doit pas toucher au budget.
+- **Deux prix par devis**, un fixe et un par personne, qui s'additionnent. L'un des deux peut valoir 0, pas les deux.
+- **L'API ne calcule pas les totaux** : ils dépendent du nombre de personnes, que le front connaît par la liste des invités et fera varier dans la simulation.
+- **Deux dépenses peuvent porter le même nom**, comme les groupes d'invités.

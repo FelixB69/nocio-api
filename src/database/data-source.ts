@@ -4,6 +4,8 @@ import { DataSource } from 'typeorm';
 import { loadConfig } from '@/config/app-config';
 import { CategoryEntity } from '@/contexts/board/category/infrastructure/entities/category.entity';
 import { TicketEntity } from '@/contexts/board/ticket/infrastructure/entities/ticket.entity';
+import { BudgetItemEntity } from '@/contexts/budget/infrastructure/entities/budget-item.entity';
+import { QuoteEntity } from '@/contexts/budget/infrastructure/entities/quote.entity';
 import { AccountEntity } from '@/contexts/user/infrastructure/entities/account.entity';
 import { SessionEntity } from '@/contexts/user/infrastructure/entities/session.entity';
 import { UserEntity } from '@/contexts/user/infrastructure/entities/user.entity';
@@ -30,6 +32,8 @@ const AppDataSource = new DataSource({
     GuestEntity,
     SeatingTableEntity,
     SeatEntity,
+    BudgetItemEntity,
+    QuoteEntity,
   ],
   migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
   namingStrategy: new SnakeNamingStrategy(),

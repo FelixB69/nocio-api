@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeWeddingTransaction } from '@/shared/application/__tests/fakes';
+import { InvalidAmountError } from '@/shared/domain/errors/invalid-amount.error';
 import {
   InvalidWeddingDateError,
   InvitationNotFoundError,
   WeddingAlreadyJoinedError,
   WeddingNotFoundError,
 } from '../../domain/errors/wedding.errors';
-import { Wedding } from '../../domain/models/wedding';
+import { Wedding, type WeddingChanges } from '../../domain/models/wedding';
 import { WeddingsInMemoryRepository } from '../../infrastructure/repositories/weddings-in-memory.repository';
 import { CreateWeddingCommand } from '../commands/create-wedding/create-wedding.command';
 import { CreateWeddingHandler } from '../commands/create-wedding/create-wedding.handler';
@@ -66,51 +67,82 @@ describe('JoinWeddingHandler', () => {
 });
 
 describe('UpdateWeddingHandler', () => {
-  const execute = (weddingId: string, date?: string | null) =>
+  const execute = (weddingId: string, changes: WeddingChanges) =>
     new UpdateWeddingHandler(repository, new FakeWeddingTransaction()).execute(
-      new UpdateWeddingCommand(weddingId, { date }),
+      new UpdateWeddingCommand(weddingId, changes),
     );
 
-  const saveWedding = async (date: string | null) => {
+  const saveWedding = async (changes: WeddingChanges = {}) => {
     const wedding = Wedding.create(new Date());
-    wedding.update({ date });
+    wedding.update(changes);
     await repository.save(wedding);
     return wedding.id.value;
   };
 
   it('should store the date, given a wedding without one', async () => {
-    const id = await saveWedding(null);
+    const id = await saveWedding();
 
-    await execute(id, '2027-06-19');
+    await execute(id, { date: '2027-06-19' });
 
     expect(repository.rows.get(id)).toMatchObject({ date: '2027-06-19' });
   });
 
   it('should erase the date, given null', async () => {
-    const id = await saveWedding('2027-06-19');
+    const id = await saveWedding({ date: '2027-06-19' });
 
-    await execute(id, null);
+    await execute(id, { date: null });
 
     expect(repository.rows.get(id)).toMatchObject({ date: null });
   });
 
   it('should keep the date, given no change', async () => {
-    const id = await saveWedding('2027-06-19');
+    const id = await saveWedding({ date: '2027-06-19' });
 
-    await execute(id);
+    await execute(id, {});
 
     expect(repository.rows.get(id)).toMatchObject({ date: '2027-06-19' });
   });
 
   it('should keep the previous date, given a day that does not exist', async () => {
-    const id = await saveWedding('2027-06-19');
+    const id = await saveWedding({ date: '2027-06-19' });
 
-    await expect(execute(id, '2027-06-31')).rejects.toThrow(InvalidWeddingDateError);
+    await expect(execute(id, { date: '2027-06-31' })).rejects.toThrow(InvalidWeddingDateError);
 
     expect(repository.rows.get(id)).toMatchObject({ date: '2027-06-19' });
   });
 
+  it('should store the maximum budget and keep the date, given an amount', async () => {
+    const id = await saveWedding({ date: '2027-06-19' });
+
+    await execute(id, { maxBudgetInCents: 2_000_000 });
+
+    expect(repository.rows.get(id)).toMatchObject({
+      date: '2027-06-19',
+      maxBudgetInCents: 2_000_000,
+    });
+  });
+
+  it('should erase the maximum budget only, given null', async () => {
+    const id = await saveWedding({ date: '2027-06-19', maxBudgetInCents: 2_000_000 });
+
+    await execute(id, { maxBudgetInCents: null });
+
+    expect(repository.rows.get(id)).toMatchObject({ date: '2027-06-19', maxBudgetInCents: null });
+  });
+
+  it('should change nothing, given a valid date and a negative budget', async () => {
+    const id = await saveWedding();
+
+    await expect(execute(id, { date: '2027-06-19', maxBudgetInCents: -1 })).rejects.toThrow(
+      InvalidAmountError,
+    );
+
+    expect(repository.rows.get(id)).toMatchObject({ date: null, maxBudgetInCents: null });
+  });
+
   it('should fail, given an unknown wedding', async () => {
-    await expect(execute(UNKNOWN_WEDDING, '2027-06-19')).rejects.toThrow(WeddingNotFoundError);
+    await expect(execute(UNKNOWN_WEDDING, { date: '2027-06-19' })).rejects.toThrow(
+      WeddingNotFoundError,
+    );
   });
 });

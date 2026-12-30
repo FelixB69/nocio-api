@@ -11,6 +11,14 @@ export class WeddingResponse {
   readonly date!: string | null;
 
   @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    example: 2_000_000,
+    description: 'What the couple does not want to exceed, taxes included',
+  })
+  readonly maxBudgetInCents!: number | null;
+
+  @ApiProperty({
     type: [String],
     example: ['Camille', 'Sacha'],
     description: 'Oldest account first',

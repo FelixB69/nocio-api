@@ -1,5 +1,6 @@
 import { CategoryColor } from '@/contexts/board/category/domain/types/category-color';
 import { TicketStatus } from '@/contexts/board/ticket/domain/types/ticket-status';
+import type { BudgetItemSnapshot } from '@/contexts/budget/domain/models/budget-item';
 import { GuestStatus } from '@/contexts/guest/domain/types/guest-status';
 
 const { TODO, IN_PROGRESS, DONE } = TicketStatus;
@@ -108,6 +109,60 @@ export const SEED_TABLES = [
     isCoupleTable: false,
   },
   { id: '00000000-0000-4000-8000-000000000303', name: 'Lilas', seatCount: 8, isCoupleTable: false },
+];
+
+export const SEED_BUDGET_ITEMS: Omit<
+  BudgetItemSnapshot,
+  'weddingId' | 'createdAt' | 'updatedAt'
+>[] = [
+  {
+    id: '00000000-0000-4000-8000-000000000401',
+    name: 'Salle',
+    estimateInCents: 400_000,
+    quotes: [
+      {
+        id: '00000000-0000-4000-8000-000000000501',
+        vendorName: 'Domaine des Tilleuls',
+        fixedPriceInCents: 420_000,
+        pricePerPersonInCents: 0,
+      },
+    ],
+    selectedQuoteId: '00000000-0000-4000-8000-000000000501',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000402',
+    name: 'Traiteur',
+    estimateInCents: 100_000,
+    quotes: [
+      {
+        id: '00000000-0000-4000-8000-000000000502',
+        vendorName: 'Maison Perrin',
+        fixedPriceInCents: 50_000,
+        pricePerPersonInCents: 8_500,
+      },
+      {
+        id: '00000000-0000-4000-8000-000000000503',
+        vendorName: 'Les Halles',
+        fixedPriceInCents: 0,
+        pricePerPersonInCents: 9_250,
+      },
+    ],
+    selectedQuoteId: null,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000403',
+    name: 'Photo',
+    estimateInCents: 180_000,
+    quotes: [],
+    selectedQuoteId: null,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000404',
+    name: 'Musique',
+    estimateInCents: null,
+    quotes: [],
+    selectedQuoteId: null,
+  },
 ];
 
 interface SeedGuestGroup {

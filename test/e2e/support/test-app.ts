@@ -5,6 +5,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { AppModule } from '@/app.module';
 import type { BoardResponse } from '@/contexts/board/ticket/presentation/dtos/board.response';
+import type { BudgetItemResponse } from '@/contexts/budget/presentation/dtos/budget-item.response';
 import type { GuestGroupResponse } from '@/contexts/guest/presentation/dtos/guest-group.response';
 import type { TableResponse } from '@/contexts/seating/presentation/dtos/table.response';
 import { MAILER } from '@/shared/application/mailer';
@@ -64,6 +65,10 @@ export class TestApp {
 
   async clearTables(): Promise<void> {
     await this.app.get(DataSource).query('TRUNCATE seating_tables CASCADE');
+  }
+
+  async clearBudget(): Promise<void> {
+    await this.app.get(DataSource).query('TRUNCATE budget_items CASCADE');
   }
 
   async reset(): Promise<void> {
@@ -140,6 +145,17 @@ export class TestApp {
   async tables(): Promise<TableResponse[]> {
     const response = await this.http.get('/tables').expect(200);
     return response.body as TableResponse[];
+  }
+
+  async createBudgetItem(name: string, estimateInCents?: number): Promise<string> {
+    const body = { name, estimateInCents };
+    const response = await this.http.post('/budget-items').send(body).expect(201);
+    return (response.body as { id: string }).id;
+  }
+
+  async budgetItems(): Promise<BudgetItemResponse[]> {
+    const response = await this.http.get('/budget-items').expect(200);
+    return response.body as BudgetItemResponse[];
   }
 
   async board(): Promise<BoardResponse> {

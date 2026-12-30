@@ -5,6 +5,9 @@ import { CategoryMapper } from '@/contexts/board/category/infrastructure/mappers
 import { Ticket } from '@/contexts/board/ticket/domain/models/ticket';
 import { TicketEntity } from '@/contexts/board/ticket/infrastructure/entities/ticket.entity';
 import { TicketMapper } from '@/contexts/board/ticket/infrastructure/mappers/ticket.mapper';
+import { BudgetItem } from '@/contexts/budget/domain/models/budget-item';
+import { BudgetItemEntity } from '@/contexts/budget/infrastructure/entities/budget-item.entity';
+import { BudgetItemMapper } from '@/contexts/budget/infrastructure/mappers/budget-item.mapper';
 import { GuestGroup } from '@/contexts/guest/domain/models/guest-group';
 import { GuestId } from '@/contexts/guest/domain/value-objects/guest-id';
 import { GuestGroupEntity } from '@/contexts/guest/infrastructure/entities/guest-group.entity';
@@ -14,6 +17,7 @@ import { SeatingTableEntity } from '@/contexts/seating/infrastructure/entities/s
 import { SeatingTableMapper } from '@/contexts/seating/infrastructure/mappers/seating-table.mapper';
 import { WeddingEntity } from '@/contexts/wedding/infrastructure/entities/wedding.entity';
 import {
+  SEED_BUDGET_ITEMS,
   SEED_CATEGORIES,
   SEED_GUEST_GROUPS,
   SEED_TABLES,
@@ -27,8 +31,9 @@ export function seed(dataSource: DataSource) {
     const tickets = manager.getRepository(TicketEntity);
     const guestGroups = manager.getRepository(GuestGroupEntity);
     const tables = manager.getRepository(SeatingTableEntity);
+    const budgetItems = manager.getRepository(BudgetItemEntity);
     const now = new Date();
-    const added = { categories: 0, tickets: 0, guestGroups: 0, tables: 0 };
+    const added = { categories: 0, tickets: 0, guestGroups: 0, tables: 0, budgetItems: 0 };
 
     const weddings = manager.getRepository(WeddingEntity);
     const weddingId = SEED_WEDDING.id;
@@ -89,6 +94,14 @@ export function seed(dataSource: DataSource) {
       });
       await tables.save(SeatingTableMapper.toPersistence(table));
       added.tables += 1;
+    }
+
+    for (const [index, data] of SEED_BUDGET_ITEMS.entries()) {
+      if (await budgetItems.existsBy({ id: data.id })) continue;
+      const createdAt = new Date(now.getTime() + index);
+      const item = BudgetItem.reconstitute({ ...data, weddingId, createdAt, updatedAt: createdAt });
+      await budgetItems.save(BudgetItemMapper.toPersistence(item));
+      added.budgetItems += 1;
     }
 
     return { ...added, invitationCode };

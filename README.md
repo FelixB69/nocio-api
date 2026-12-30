@@ -35,14 +35,14 @@ Les emails partent par le serveur SMTP de `SMTP_URL`, au nom de `MAIL_FROM`. San
 
 Une fois connecté, l’utilisateur n’a pas encore de mariage. Il en crée un, ou rejoint celui de l’autre :
 
-| Route                | Rôle                                                                                         |
-| -------------------- | -------------------------------------------------------------------------------------------- |
-| `POST /wedding`      | Crée un mariage et y rattache l’utilisateur                                                  |
-| `GET /wedding`       | Donne `{ id, invitationCode, date, memberNames }` ; le code se partage avec l’autre personne |
-| `PATCH /wedding`     | Change la date avec `{ date: "2027-06-19" }`, ou l’efface avec `null`                        |
-| `POST /wedding/join` | Rejoint un mariage avec `{ invitationCode }`                                                 |
+| Route                | Rôle                                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `POST /wedding`      | Crée un mariage et y rattache l’utilisateur                                                                    |
+| `GET /wedding`       | Donne `{ id, invitationCode, date, maxBudgetInCents, memberNames }` ; le code se partage avec l’autre personne |
+| `PATCH /wedding`     | Change ce qui est cité parmi `date` (`2027-06-19`) et `maxBudgetInCents`, ou l’efface avec `null`              |
+| `POST /wedding/join` | Rejoint un mariage avec `{ invitationCode }`                                                                   |
 
-Le tableau, les tickets, les catégories, les invités et les tables sont ceux du mariage de l’utilisateur connecté. Pour retrouver les données d’exemple avec son compte, lancer `pnpm seed` puis rejoindre le mariage avec le code affiché.
+Le tableau, les tickets, les catégories, les invités, les tables et le budget sont ceux du mariage de l’utilisateur connecté. Pour retrouver les données d’exemple avec son compte, lancer `pnpm seed` puis rejoindre le mariage avec le code affiché.
 
 `GET /users/me` renvoie l’utilisateur connecté. Toute route exige une session, sauf celles d’un contrôleur marqué `@AllowAnonymous()`. En production, définir `NODE_ENV=production`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SMTP_URL` et `MAIL_FROM`.
 
@@ -71,6 +71,20 @@ Une table a un nom et de 2 à 20 places. Un invité est à une seule table au pl
 | `POST /tables/:id/guests`            | Place des invités avec `{ guestIds }`, ils quittent leur table précédente   |
 | `DELETE /tables/:id/guests/:guestId` | Libère la place d'un invité                                                 |
 
+## Budget
+
+Une dépense (`budget-item`), comme le traiteur, a une estimation facultative et des devis (`quotes`). Son montant prévu est celui du devis retenu, sinon l'estimation. Le premier devis ajouté est retenu tout seul. Tous les montants sont en centimes, toutes taxes comprises.
+
+| Route                                      | Rôle                                                                                         |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `GET /budget-items`                        | Donne les dépenses avec leurs devis, dans l'ordre de création                                |
+| `POST /budget-items`                       | Crée une dépense avec `{ name, estimateInCents? }`                                           |
+| `PATCH /budget-items/:id`                  | Change ce qui est cité parmi `name`, `estimateInCents` et `selectedQuoteId`, le devis retenu |
+| `DELETE /budget-items/:id`                 | Supprime la dépense et ses devis                                                             |
+| `POST /budget-items/:id/quotes`            | Ajoute un devis avec `{ vendorName, fixedPriceInCents, pricePerPersonInCents }`              |
+| `PATCH /budget-items/:id/quotes/:quoteId`  | Change ce qui est cité du devis                                                              |
+| `DELETE /budget-items/:id/quotes/:quoteId` | Supprime le devis ; s'il était retenu, l'estimation compte de nouveau                        |
+
 ## Variables de production
 
 [.env.production.example](.env.production.example) est le modèle du `.env` du serveur :
@@ -85,15 +99,15 @@ Une table a un nom et de 2 à 20 places. Un invité est à une seule table au pl
 
 ## Commandes
 
-| Commande                                      | Rôle                                                                                   |
-| --------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `pnpm lint`, `pnpm typecheck`, `pnpm format`  | Qualité du code                                                                        |
-| `pnpm test`                                   | Tests unitaires, sans base ni Docker                                                   |
-| `pnpm test:e2e`                               | Tests de bout en bout sur une base dédiée (port 5435)                                  |
-| `pnpm migration:generate <Nom>`               | Génère une migration depuis les entités                                                |
-| `pnpm migration:run`, `pnpm migration:revert` | Applique les migrations, ou annule la dernière                                         |
-| `pnpm seed`                                   | Ajoute des catégories, des tickets, des invités et des tables d’exemple, sans doublons |
-| `pnpm db:down`                                | Arrête Postgres sans effacer les données                                               |
+| Commande                                      | Rôle                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pnpm lint`, `pnpm typecheck`, `pnpm format`  | Qualité du code                                                                                   |
+| `pnpm test`                                   | Tests unitaires, sans base ni Docker                                                              |
+| `pnpm test:e2e`                               | Tests de bout en bout sur une base dédiée (port 5435)                                             |
+| `pnpm migration:generate <Nom>`               | Génère une migration depuis les entités                                                           |
+| `pnpm migration:run`, `pnpm migration:revert` | Applique les migrations, ou annule la dernière                                                    |
+| `pnpm seed`                                   | Ajoute des catégories, des tickets, des invités, des tables et un budget d’exemple, sans doublons |
+| `pnpm db:down`                                | Arrête Postgres sans effacer les données                                                          |
 
 Une migration déjà commitée ne se modifie jamais : on en ajoute une autre.
 

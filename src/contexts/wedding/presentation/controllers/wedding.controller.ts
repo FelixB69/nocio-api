@@ -37,10 +37,10 @@ export class WeddingController {
   @ApiOkResponse({ type: WeddingResponse })
   @ApiNotFoundResponse({ type: ErrorResponse, description: 'The user has no wedding yet' })
   async get(@CurrentWeddingId() weddingId: string): Promise<WeddingResponse> {
-    const { id, invitationCode, date, memberNames } = await this.queryBus.execute(
+    const { id, invitationCode, date, maxBudgetInCents, memberNames } = await this.queryBus.execute(
       new GetWeddingQuery(weddingId),
     );
-    return { id, invitationCode, date, memberNames };
+    return { id, invitationCode, date, maxBudgetInCents, memberNames };
   }
 
   @Post()
@@ -54,7 +54,7 @@ export class WeddingController {
 
   @Patch()
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Change the date of the wedding', operationId: 'updateWedding' })
+  @ApiOperation({ summary: 'Change the date or the maximum budget', operationId: 'updateWedding' })
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ type: ErrorResponse })
   @ApiNotFoundResponse({ type: ErrorResponse, description: 'The user has no wedding yet' })

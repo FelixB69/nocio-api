@@ -29,6 +29,11 @@ async function weddingDate(cookies: string[]): Promise<string | null> {
   return (response.body as { date: string | null }).date;
 }
 
+async function maxBudgetInCents(cookies: string[]): Promise<number | null> {
+  const response = await app.http.get('/wedding').set('Cookie', cookies).expect(200);
+  return (response.body as { maxBudgetInCents: number | null }).maxBudgetInCents;
+}
+
 async function invitationCode(cookies: string[]): Promise<string> {
   const response = await app.http.get('/wedding').set('Cookie', cookies).expect(200);
   return (response.body as { invitationCode: string }).invitationCode;
@@ -164,6 +169,22 @@ describe('Wedding', () => {
     expect(await invitationCode(alice)).toBe(code);
   });
 
+  it('should share the maximum budget, given an amount then null', async () => {
+    const alice = await openSession('alice');
+    const bob = await openSession('bob');
+    await createWedding(alice).expect(201);
+    await joinWedding(bob, await invitationCode(alice)).expect(204);
+    await updateWedding(alice, { date: '2027-06-19' }).expect(204);
+    expect(await maxBudgetInCents(bob)).toBeNull();
+
+    await updateWedding(alice, { maxBudgetInCents: 2_000_000 }).expect(204);
+    expect(await maxBudgetInCents(bob)).toBe(2_000_000);
+
+    await updateWedding(bob, { maxBudgetInCents: null }).expect(204);
+    expect(await maxBudgetInCents(alice)).toBeNull();
+    expect(await weddingDate(alice)).toBe('2027-06-19');
+  });
+
   it('should leave the other weddings alone, given an update', async () => {
     const alice = await openSession('alice');
     const eve = await openSession('eve');
@@ -178,6 +199,8 @@ describe('Wedding', () => {
   it.each([
     ['a day that does not exist', { date: '2027-06-31' }, 'WEDDING.INVALID_DATE'],
     ['a number', { date: 20270619 }, 'REQUEST.VALIDATION_FAILED'],
+    ['a negative budget', { maxBudgetInCents: -1 }, 'AMOUNT.INVALID'],
+    ['a budget in letters', { maxBudgetInCents: '20000' }, 'REQUEST.VALIDATION_FAILED'],
     ['another field', { invitationCode: UNKNOWN_CODE }, 'REQUEST.VALIDATION_FAILED'],
   ])('should refuse an update, given %s', async (_, body, error) => {
     const alice = await openSession('alice');

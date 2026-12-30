@@ -17,6 +17,10 @@ describe('OpenAPI document', () => {
 
     expect(Object.keys(body.paths).sort()).toEqual([
       '/board',
+      '/budget-items',
+      '/budget-items/{id}',
+      '/budget-items/{id}/quotes',
+      '/budget-items/{id}/quotes/{quoteId}',
       '/categories',
       '/categories/{id}',
       '/guest-groups',
@@ -33,11 +37,14 @@ describe('OpenAPI document', () => {
       '/wedding',
       '/wedding/join',
     ]);
-    const { TicketStatus, TicketResponse, GuestStatus } = body.components.schemas;
+    const { TicketStatus, TicketResponse, GuestStatus, BudgetItemResponse } =
+      body.components.schemas;
     expect(TicketStatus?.enum).toEqual(['TODO', 'IN_PROGRESS', 'DONE']);
     expect(GuestStatus?.enum).toEqual(['PENDING', 'ATTENDING', 'DECLINED']);
     expect(TicketResponse?.properties?.description).toMatchObject({ nullable: true });
     expect(TicketResponse?.properties?.category).toMatchObject({ nullable: true });
+    expect(BudgetItemResponse?.properties?.estimateInCents).toMatchObject({ nullable: true });
+    expect(BudgetItemResponse?.properties?.selectedQuoteId).toMatchObject({ nullable: true });
   });
 });
 
@@ -55,8 +62,21 @@ describe('Seed', () => {
     const first = await seed(AppDataSource);
     const second = await seed(AppDataSource);
 
-    expect(first).toMatchObject({ categories: 7, tickets: 9, guestGroups: 6, tables: 3 });
-    expect(second).toEqual({ ...first, categories: 0, tickets: 0, guestGroups: 0, tables: 0 });
+    expect(first).toMatchObject({
+      categories: 7,
+      tickets: 9,
+      guestGroups: 6,
+      tables: 3,
+      budgetItems: 4,
+    });
+    expect(second).toEqual({
+      ...first,
+      categories: 0,
+      tickets: 0,
+      guestGroups: 0,
+      tables: 0,
+      budgetItems: 0,
+    });
   });
 
   it('should give a board to join, given its invitation code', async () => {
